@@ -3,6 +3,10 @@ package com.mycompany.myapp.web.rest;
 import com.mycompany.myapp.domain.Nganh;
 import com.mycompany.myapp.repository.NganhRepository;
 import com.mycompany.myapp.web.rest.errors.BadRequestAlertException;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.List;
@@ -20,6 +24,7 @@ import tech.jhipster.web.util.ResponseUtil;
 /**
  * REST controller for managing {@link com.mycompany.myapp.domain.Nganh}.
  */
+@Tag(name = "Ngành", description = "API quản lý danh mục ngành hàng")
 @RestController
 @RequestMapping("/api")
 @Transactional
@@ -45,6 +50,9 @@ public class NganhResource {
      * @return the {@link ResponseEntity} with status {@code 201 (Created)} and with body the new nganh, or with status {@code 400 (Bad Request)} if the nganh has already an ID.
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
+    @Operation(summary = "Tạo mới ngành", description = "Tạo mới một bản ghi ngành. Trả về lỗi 400 nếu bản ghi đã có ID.")
+    @ApiResponse(responseCode = "201", description = "Tạo thành công")
+    @ApiResponse(responseCode = "400", description = "Dữ liệu không hợp lệ")
     @PostMapping("/nganhs")
     public ResponseEntity<Nganh> createNganh(@RequestBody Nganh nganh) throws URISyntaxException {
         //        log.debug("REST request to save Nganh : {}", nganh);
@@ -68,9 +76,15 @@ public class NganhResource {
      * or with status {@code 500 (Internal Server Error)} if the nganh couldn't be updated.
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
+    @Operation(summary = "Cập nhật ngành", description = "Cập nhật toàn bộ thông tin ngành theo ID.")
+    @ApiResponse(responseCode = "200", description = "Cập nhật thành công")
+    @ApiResponse(responseCode = "400", description = "Dữ liệu không hợp lệ")
+    @ApiResponse(responseCode = "404", description = "Không tìm thấy bản ghi")
     @PutMapping("/nganhs/{id}")
-    public ResponseEntity<Nganh> updateNganh(@PathVariable(value = "id", required = false) final Long id, @RequestBody Nganh nganh)
-        throws URISyntaxException {
+    public ResponseEntity<Nganh> updateNganh(
+        @Parameter(description = "ID ngành") @PathVariable(value = "id", required = false) final Long id,
+        @RequestBody Nganh nganh
+    ) throws URISyntaxException {
         //        log.debug("REST request to update Nganh : {}, {}", id, nganh);
         if (nganh.getId() == null) {
             throw new BadRequestAlertException("Invalid id", ENTITY_NAME, "idnull");
@@ -101,9 +115,14 @@ public class NganhResource {
      * or with status {@code 500 (Internal Server Error)} if the nganh couldn't be updated.
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
+    @Operation(summary = "Cập nhật một phần ngành", description = "Chỉ cập nhật các trường được gửi lên, bỏ qua các trường null.")
+    @ApiResponse(responseCode = "200", description = "Cập nhật thành công")
+    @ApiResponse(responseCode = "404", description = "Không tìm thấy bản ghi")
     @PatchMapping(value = "/nganhs/{id}", consumes = { "application/json", "application/merge-patch+json" })
-    public ResponseEntity<Nganh> partialUpdateNganh(@PathVariable(value = "id", required = false) final Long id, @RequestBody Nganh nganh)
-        throws URISyntaxException {
+    public ResponseEntity<Nganh> partialUpdateNganh(
+        @Parameter(description = "ID ngành") @PathVariable(value = "id", required = false) final Long id,
+        @RequestBody Nganh nganh
+    ) throws URISyntaxException {
         //        log.debug("REST request to partial update Nganh partially : {}, {}", id, nganh);
         if (nganh.getId() == null) {
             throw new BadRequestAlertException("Invalid id", ENTITY_NAME, "idnull");
@@ -147,6 +166,8 @@ public class NganhResource {
      *
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the list of nganhs in body.
      */
+    @Operation(summary = "Lấy danh sách ngành", description = "Trả về toàn bộ danh sách ngành.")
+    @ApiResponse(responseCode = "200", description = "Thành công")
     @GetMapping("/nganhs")
     public List<Nganh> getAllNganhs() {
         //        log.debug("REST request to get all Nganhs");
@@ -159,8 +180,11 @@ public class NganhResource {
      * @param id the id of the nganh to retrieve.
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body the nganh, or with status {@code 404 (Not Found)}.
      */
+    @Operation(summary = "Lấy chi tiết ngành", description = "Lấy thông tin chi tiết ngành theo ID.")
+    @ApiResponse(responseCode = "200", description = "Thành công")
+    @ApiResponse(responseCode = "404", description = "Không tìm thấy bản ghi")
     @GetMapping("/nganhs/{id}")
-    public ResponseEntity<Nganh> getNganh(@PathVariable Long id) {
+    public ResponseEntity<Nganh> getNganh(@Parameter(description = "ID ngành") @PathVariable Long id) {
         //        log.debug("REST request to get Nganh : {}", id);
         Optional<Nganh> nganh = nganhRepository.findById(id);
         return ResponseUtil.wrapOrNotFound(nganh);
@@ -172,8 +196,11 @@ public class NganhResource {
      * @param id the id of the nganh to delete.
      * @return the {@link ResponseEntity} with status {@code 204 (NO_CONTENT)}.
      */
+    @Operation(summary = "Xóa ngành", description = "Xóa ngành theo ID.")
+    @ApiResponse(responseCode = "204", description = "Xóa thành công")
+    @ApiResponse(responseCode = "404", description = "Không tìm thấy bản ghi")
     @DeleteMapping("/nganhs/{id}")
-    public ResponseEntity<Void> deleteNganh(@PathVariable Long id) {
+    public ResponseEntity<Void> deleteNganh(@Parameter(description = "ID ngành") @PathVariable Long id) {
         //        log.debug("REST request to delete Nganh : {}", id);
         nganhRepository.deleteById(id);
         return ResponseEntity

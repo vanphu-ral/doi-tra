@@ -113,6 +113,19 @@ public final class SecurityUtils {
     }
 
     private static List<GrantedAuthority> mapRolesToGrantedAuthorities(Collection<String> roles) {
-        return roles.stream().filter(role -> role.startsWith("ROLE_")).map(SimpleGrantedAuthority::new).collect(Collectors.toList());
+        Set<String> additionalRoles = Set.of("RD_ADMIN", "admin_qms", "qms_admin");
+        return roles
+            .stream()
+            .flatMap(role -> {
+                List<GrantedAuthority> authorities = new ArrayList<>();
+                if (role.startsWith("ROLE_")) {
+                    authorities.add(new SimpleGrantedAuthority(role));
+                }
+                if (additionalRoles.contains(role)) {
+                    authorities.add(new SimpleGrantedAuthority(role));
+                }
+                return authorities.stream();
+            })
+            .collect(Collectors.toList());
     }
 }

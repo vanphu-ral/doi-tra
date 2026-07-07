@@ -3,6 +3,10 @@ package com.mycompany.myapp.web.rest;
 import com.mycompany.myapp.domain.ChiTietSanPhamTiepNhan;
 import com.mycompany.myapp.repository.ChiTietSanPhamTiepNhanRepository;
 import com.mycompany.myapp.web.rest.errors.BadRequestAlertException;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.List;
@@ -20,6 +24,7 @@ import tech.jhipster.web.util.ResponseUtil;
 /**
  * REST controller for managing {@link com.mycompany.myapp.domain.ChiTietSanPhamTiepNhan}.
  */
+@Tag(name = "Chi tiết sản phẩm tiếp nhận", description = "API quản lý chi tiết sản phẩm trong đơn tiếp nhận")
 @RestController
 @RequestMapping("/api")
 @Transactional
@@ -45,6 +50,12 @@ public class ChiTietSanPhamTiepNhanResource {
      * @return the {@link ResponseEntity} with status {@code 201 (Created)} and with body the new chiTietSanPhamTiepNhan, or with status {@code 400 (Bad Request)} if the chiTietSanPhamTiepNhan has already an ID.
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
+    @Operation(
+        summary = "Tạo mới chi tiết sản phẩm tiếp nhận",
+        description = "Tạo mới một bản ghi chi tiết sản phẩm tiếp nhận. Trả về lỗi 400 nếu bản ghi đã có ID."
+    )
+    @ApiResponse(responseCode = "201", description = "Tạo thành công")
+    @ApiResponse(responseCode = "400", description = "Dữ liệu không hợp lệ")
     @PostMapping("/chi-tiet-san-pham-tiep-nhans")
     public ResponseEntity<ChiTietSanPhamTiepNhan> createChiTietSanPhamTiepNhan(@RequestBody ChiTietSanPhamTiepNhan chiTietSanPhamTiepNhan)
         throws URISyntaxException {
@@ -69,9 +80,16 @@ public class ChiTietSanPhamTiepNhanResource {
      * or with status {@code 500 (Internal Server Error)} if the chiTietSanPhamTiepNhan couldn't be updated.
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
+    @Operation(
+        summary = "Cập nhật chi tiết sản phẩm tiếp nhận",
+        description = "Cập nhật toàn bộ thông tin chi tiết sản phẩm tiếp nhận theo ID."
+    )
+    @ApiResponse(responseCode = "200", description = "Cập nhật thành công")
+    @ApiResponse(responseCode = "400", description = "Dữ liệu không hợp lệ")
+    @ApiResponse(responseCode = "404", description = "Không tìm thấy bản ghi")
     @PutMapping("/chi-tiet-san-pham-tiep-nhans/{id}")
     public ResponseEntity<ChiTietSanPhamTiepNhan> updateChiTietSanPhamTiepNhan(
-        @PathVariable(value = "id", required = false) final Long id,
+        @Parameter(description = "ID chi tiết sản phẩm tiếp nhận") @PathVariable(value = "id", required = false) final Long id,
         @RequestBody ChiTietSanPhamTiepNhan chiTietSanPhamTiepNhan
     ) throws URISyntaxException {
         //        log.debug("REST request to update ChiTietSanPhamTiepNhan : {}, {}", id, chiTietSanPhamTiepNhan);
@@ -104,9 +122,15 @@ public class ChiTietSanPhamTiepNhanResource {
      * or with status {@code 500 (Internal Server Error)} if the chiTietSanPhamTiepNhan couldn't be updated.
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
+    @Operation(
+        summary = "Cập nhật một phần chi tiết sản phẩm tiếp nhận",
+        description = "Chỉ cập nhật các trường được gửi lên, bỏ qua các trường null."
+    )
+    @ApiResponse(responseCode = "200", description = "Cập nhật thành công")
+    @ApiResponse(responseCode = "404", description = "Không tìm thấy bản ghi")
     @PatchMapping(value = "/chi-tiet-san-pham-tiep-nhans/{id}", consumes = { "application/json", "application/merge-patch+json" })
     public ResponseEntity<ChiTietSanPhamTiepNhan> partialUpdateChiTietSanPhamTiepNhan(
-        @PathVariable(value = "id", required = false) final Long id,
+        @Parameter(description = "ID chi tiết sản phẩm tiếp nhận") @PathVariable(value = "id", required = false) final Long id,
         @RequestBody ChiTietSanPhamTiepNhan chiTietSanPhamTiepNhan
     ) throws URISyntaxException {
         //        log.debug("REST request to partial update ChiTietSanPhamTiepNhan partially : {}, {}", id, chiTietSanPhamTiepNhan);
@@ -167,6 +191,8 @@ public class ChiTietSanPhamTiepNhanResource {
      *
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the list of chiTietSanPhamTiepNhans in body.
      */
+    @Operation(summary = "Lấy danh sách chi tiết sản phẩm tiếp nhận", description = "Trả về toàn bộ danh sách chi tiết sản phẩm tiếp nhận.")
+    @ApiResponse(responseCode = "200", description = "Thành công")
     @GetMapping("/chi-tiet-san-pham-tiep-nhans")
     public List<ChiTietSanPhamTiepNhan> getAllChiTietSanPhamTiepNhans() {
         //        log.debug("REST request to get all ChiTietSanPhamTiepNhans");
@@ -179,8 +205,16 @@ public class ChiTietSanPhamTiepNhanResource {
      * @param id the id of the chiTietSanPhamTiepNhan to retrieve.
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body the chiTietSanPhamTiepNhan, or with status {@code 404 (Not Found)}.
      */
+    @Operation(
+        summary = "Lấy chi tiết chi tiết sản phẩm tiếp nhận",
+        description = "Lấy thông tin chi tiết chi tiết sản phẩm tiếp nhận theo ID."
+    )
+    @ApiResponse(responseCode = "200", description = "Thành công")
+    @ApiResponse(responseCode = "404", description = "Không tìm thấy bản ghi")
     @GetMapping("/chi-tiet-san-pham-tiep-nhans/{id}")
-    public ResponseEntity<ChiTietSanPhamTiepNhan> getChiTietSanPhamTiepNhan(@PathVariable Long id) {
+    public ResponseEntity<ChiTietSanPhamTiepNhan> getChiTietSanPhamTiepNhan(
+        @Parameter(description = "ID chi tiết sản phẩm tiếp nhận") @PathVariable Long id
+    ) {
         //        log.debug("REST request to get ChiTietSanPhamTiepNhan : {}", id);
         Optional<ChiTietSanPhamTiepNhan> chiTietSanPhamTiepNhan = chiTietSanPhamTiepNhanRepository.findById(id);
         return ResponseUtil.wrapOrNotFound(chiTietSanPhamTiepNhan);
@@ -192,8 +226,13 @@ public class ChiTietSanPhamTiepNhanResource {
      * @param id the id of the chiTietSanPhamTiepNhan to delete.
      * @return the {@link ResponseEntity} with status {@code 204 (NO_CONTENT)}.
      */
+    @Operation(summary = "Xóa chi tiết sản phẩm tiếp nhận", description = "Xóa chi tiết sản phẩm tiếp nhận theo ID.")
+    @ApiResponse(responseCode = "204", description = "Xóa thành công")
+    @ApiResponse(responseCode = "404", description = "Không tìm thấy bản ghi")
     @DeleteMapping("/chi-tiet-san-pham-tiep-nhans/{id}")
-    public ResponseEntity<Void> deleteChiTietSanPhamTiepNhan(@PathVariable Long id) {
+    public ResponseEntity<Void> deleteChiTietSanPhamTiepNhan(
+        @Parameter(description = "ID chi tiết sản phẩm tiếp nhận") @PathVariable Long id
+    ) {
         //        log.debug("REST request to delete ChiTietSanPhamTiepNhan : {}", id);
         chiTietSanPhamTiepNhanRepository.deleteById(id);
         return ResponseEntity

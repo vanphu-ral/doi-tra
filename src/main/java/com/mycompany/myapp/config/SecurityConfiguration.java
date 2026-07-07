@@ -54,6 +54,8 @@ public class SecurityConfiguration {
         this.jHipsterProperties = jHipsterProperties;
     }
 
+    private static final String[] ADMIN_AUTHORITIES = { AuthoritiesConstants.ADMIN, "ROLE_ADMIN", "ROLE_ADMIN_DOITRA", "RD_ADMIN" };
+
     @Bean
     public WebSecurityCustomizer webSecurityCustomizer() {
         return web ->
@@ -87,19 +89,21 @@ public class SecurityConfiguration {
             .permissionsPolicy().policy("camera=(), fullscreen=(self), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), sync-xhr=()")
         .and()
             .frameOptions()
-            .deny()
+            .sameOrigin()
         .and()
             .authorizeRequests()
             .antMatchers("/api/authenticate").permitAll()
             .antMatchers("/api/auth-info").permitAll()
-            .antMatchers("/api/admin/**").hasAuthority(AuthoritiesConstants.ADMIN)
+            .antMatchers("/api/admin/**").hasAnyAuthority(ADMIN_AUTHORITIES)
             .antMatchers("/api/**").authenticated()
+            .antMatchers("/v3/api-docs/**").permitAll()
             .antMatchers("/management/health").permitAll()
             .antMatchers("/management/health/**").permitAll()
             .antMatchers("/management/info").permitAll()
             .antMatchers("/management/prometheus").permitAll()
+            .antMatchers("/management/jhiopenapigroups").permitAll()
             .antMatchers("/graphql").permitAll()
-            .antMatchers("/management/**").hasAuthority(AuthoritiesConstants.ADMIN)
+            .antMatchers("/management/**").hasAnyAuthority(ADMIN_AUTHORITIES)
         .and()
             .oauth2Login()
         .and()

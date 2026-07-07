@@ -3,6 +3,10 @@ package com.mycompany.myapp.web.rest;
 import com.mycompany.myapp.domain.ChungLoai;
 import com.mycompany.myapp.repository.ChungLoaiRepository;
 import com.mycompany.myapp.web.rest.errors.BadRequestAlertException;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.List;
@@ -20,6 +24,7 @@ import tech.jhipster.web.util.ResponseUtil;
 /**
  * REST controller for managing {@link com.mycompany.myapp.domain.ChungLoai}.
  */
+@Tag(name = "Chủng loại", description = "API quản lý chủng loại sản phẩm")
 @RestController
 @RequestMapping("/api")
 @Transactional
@@ -45,6 +50,9 @@ public class ChungLoaiResource {
      * @return the {@link ResponseEntity} with status {@code 201 (Created)} and with body the new chungLoai, or with status {@code 400 (Bad Request)} if the chungLoai has already an ID.
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
+    @Operation(summary = "Tạo mới chủng loại", description = "Tạo mới một bản ghi chủng loại. Trả về lỗi 400 nếu bản ghi đã có ID.")
+    @ApiResponse(responseCode = "201", description = "Tạo thành công")
+    @ApiResponse(responseCode = "400", description = "Dữ liệu không hợp lệ")
     @PostMapping("/chung-loais")
     public ResponseEntity<ChungLoai> createChungLoai(@RequestBody ChungLoai chungLoai) throws URISyntaxException {
         //        log.debug("REST request to save ChungLoai : {}", chungLoai);
@@ -68,9 +76,13 @@ public class ChungLoaiResource {
      * or with status {@code 500 (Internal Server Error)} if the chungLoai couldn't be updated.
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
+    @Operation(summary = "Cập nhật chủng loại", description = "Cập nhật toàn bộ thông tin chủng loại theo ID.")
+    @ApiResponse(responseCode = "200", description = "Cập nhật thành công")
+    @ApiResponse(responseCode = "400", description = "Dữ liệu không hợp lệ")
+    @ApiResponse(responseCode = "404", description = "Không tìm thấy bản ghi")
     @PutMapping("/chung-loais/{id}")
     public ResponseEntity<ChungLoai> updateChungLoai(
-        @PathVariable(value = "id", required = false) final Long id,
+        @Parameter(description = "ID chủng loại") @PathVariable(value = "id", required = false) final Long id,
         @RequestBody ChungLoai chungLoai
     ) throws URISyntaxException {
         //        log.debug("REST request to update ChungLoai : {}, {}", id, chungLoai);
@@ -103,9 +115,12 @@ public class ChungLoaiResource {
      * or with status {@code 500 (Internal Server Error)} if the chungLoai couldn't be updated.
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
+    @Operation(summary = "Cập nhật một phần chủng loại", description = "Chỉ cập nhật các trường được gửi lên, bỏ qua các trường null.")
+    @ApiResponse(responseCode = "200", description = "Cập nhật thành công")
+    @ApiResponse(responseCode = "404", description = "Không tìm thấy bản ghi")
     @PatchMapping(value = "/chung-loais/{id}", consumes = { "application/json", "application/merge-patch+json" })
     public ResponseEntity<ChungLoai> partialUpdateChungLoai(
-        @PathVariable(value = "id", required = false) final Long id,
+        @Parameter(description = "ID chủng loại") @PathVariable(value = "id", required = false) final Long id,
         @RequestBody ChungLoai chungLoai
     ) throws URISyntaxException {
         //        log.debug("REST request to partial update ChungLoai partially : {}, {}", id, chungLoai);
@@ -151,6 +166,8 @@ public class ChungLoaiResource {
      *
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the list of chungLoais in body.
      */
+    @Operation(summary = "Lấy danh sách chủng loại", description = "Trả về toàn bộ danh sách chủng loại.")
+    @ApiResponse(responseCode = "200", description = "Thành công")
     @GetMapping("/chung-loais")
     public List<ChungLoai> getAllChungLoais() {
         //        log.debug("REST request to get all ChungLoais");
@@ -163,8 +180,11 @@ public class ChungLoaiResource {
      * @param id the id of the chungLoai to retrieve.
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body the chungLoai, or with status {@code 404 (Not Found)}.
      */
+    @Operation(summary = "Lấy chi tiết chủng loại", description = "Lấy thông tin chi tiết chủng loại theo ID.")
+    @ApiResponse(responseCode = "200", description = "Thành công")
+    @ApiResponse(responseCode = "404", description = "Không tìm thấy bản ghi")
     @GetMapping("/chung-loais/{id}")
-    public ResponseEntity<ChungLoai> getChungLoai(@PathVariable Long id) {
+    public ResponseEntity<ChungLoai> getChungLoai(@Parameter(description = "ID chủng loại") @PathVariable Long id) {
         //        log.debug("REST request to get ChungLoai : {}", id);
         Optional<ChungLoai> chungLoai = chungLoaiRepository.findById(id);
         return ResponseUtil.wrapOrNotFound(chungLoai);
@@ -176,8 +196,11 @@ public class ChungLoaiResource {
      * @param id the id of the chungLoai to delete.
      * @return the {@link ResponseEntity} with status {@code 204 (NO_CONTENT)}.
      */
+    @Operation(summary = "Xóa chủng loại", description = "Xóa chủng loại theo ID.")
+    @ApiResponse(responseCode = "204", description = "Xóa thành công")
+    @ApiResponse(responseCode = "404", description = "Không tìm thấy bản ghi")
     @DeleteMapping("/chung-loais/{id}")
-    public ResponseEntity<Void> deleteChungLoai(@PathVariable Long id) {
+    public ResponseEntity<Void> deleteChungLoai(@Parameter(description = "ID chủng loại") @PathVariable Long id) {
         //        log.debug("REST request to delete ChungLoai : {}", id);
         chungLoaiRepository.deleteById(id);
         return ResponseEntity

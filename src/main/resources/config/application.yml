@@ -24,6 +24,16 @@ springdoc:
   api-docs:
     enabled: false
 ---
+spring:
+  config:
+    activate:
+      on-profile: 'api-docs'
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: false
+---
 management:
   endpoints:
     web:
@@ -203,11 +213,11 @@ jhipster:
   api-docs:
     default-include-pattern: ${server.servlet.context-path:}/api/**
     management-include-pattern: ${server.servlet.context-path:}/management/**
-    title: DOI TRA NEW API
-    description: DOI TRA NEW API documentation
+    title: DOI TRA API
+    description: Tài liệu API hệ thống đổi trả / bảo hành Rạng Đông
     version: 0.0.1
     terms-of-service-url:
-    contact-name:
+    contact-name: Rạng Đông
     contact-url:
     contact-email:
     license: unlicensed

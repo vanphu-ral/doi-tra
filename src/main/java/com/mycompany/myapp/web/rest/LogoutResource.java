@@ -1,5 +1,8 @@
 package com.mycompany.myapp.web.rest;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.Map;
 import javax.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpHeaders;
@@ -14,6 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * REST controller for managing global OIDC logout.
  */
+@Tag(name = "Đăng xuất", description = "API đăng xuất OIDC toàn cục qua Keycloak")
 @RestController
 public class LogoutResource {
 
@@ -30,6 +34,8 @@ public class LogoutResource {
      * @param idToken the ID token.
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and a body with a global logout URL.
      */
+    @Operation(summary = "Đăng xuất", description = "Hủy session hiện tại và trả về URL đăng xuất OIDC của Keycloak.")
+    @ApiResponse(responseCode = "200", description = "Thành công, trả về logoutUrl")
     @PostMapping("/api/logout")
     public ResponseEntity<?> logout(HttpServletRequest request, @AuthenticationPrincipal(expression = "idToken") OidcIdToken idToken) {
         StringBuilder logoutUrl = new StringBuilder();

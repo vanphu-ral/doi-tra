@@ -3,6 +3,10 @@ package com.mycompany.myapp.web.rest;
 import com.mycompany.myapp.domain.SanPham;
 import com.mycompany.myapp.repository.SanPhamRepository;
 import com.mycompany.myapp.web.rest.errors.BadRequestAlertException;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.List;
@@ -20,6 +24,7 @@ import tech.jhipster.web.util.ResponseUtil;
 /**
  * REST controller for managing {@link com.mycompany.myapp.domain.SanPham}.
  */
+@Tag(name = "Sản phẩm", description = "API quản lý danh mục sản phẩm")
 @RestController
 @RequestMapping("/api")
 @Transactional
@@ -45,6 +50,9 @@ public class SanPhamResource {
      * @return the {@link ResponseEntity} with status {@code 201 (Created)} and with body the new sanPham, or with status {@code 400 (Bad Request)} if the sanPham has already an ID.
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
+    @Operation(summary = "Tạo mới sản phẩm", description = "Tạo mới một bản ghi sản phẩm. Trả về lỗi 400 nếu bản ghi đã có ID.")
+    @ApiResponse(responseCode = "201", description = "Tạo thành công")
+    @ApiResponse(responseCode = "400", description = "Dữ liệu không hợp lệ")
     @PostMapping("/san-phams")
     public ResponseEntity<SanPham> createSanPham(@RequestBody SanPham sanPham) throws URISyntaxException {
         //        log.debug("REST request to save SanPham : {}", sanPham);
@@ -68,9 +76,15 @@ public class SanPhamResource {
      * or with status {@code 500 (Internal Server Error)} if the sanPham couldn't be updated.
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
+    @Operation(summary = "Cập nhật sản phẩm", description = "Cập nhật toàn bộ thông tin sản phẩm theo ID.")
+    @ApiResponse(responseCode = "200", description = "Cập nhật thành công")
+    @ApiResponse(responseCode = "400", description = "Dữ liệu không hợp lệ")
+    @ApiResponse(responseCode = "404", description = "Không tìm thấy bản ghi")
     @PutMapping("/san-phams/{id}")
-    public ResponseEntity<SanPham> updateSanPham(@PathVariable(value = "id", required = false) final Long id, @RequestBody SanPham sanPham)
-        throws URISyntaxException {
+    public ResponseEntity<SanPham> updateSanPham(
+        @Parameter(description = "ID sản phẩm") @PathVariable(value = "id", required = false) final Long id,
+        @RequestBody SanPham sanPham
+    ) throws URISyntaxException {
         //        log.debug("REST request to update SanPham : {}, {}", id, sanPham);
         if (sanPham.getId() == null) {
             throw new BadRequestAlertException("Invalid id", ENTITY_NAME, "idnull");
@@ -101,9 +115,12 @@ public class SanPhamResource {
      * or with status {@code 500 (Internal Server Error)} if the sanPham couldn't be updated.
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
+    @Operation(summary = "Cập nhật một phần sản phẩm", description = "Chỉ cập nhật các trường được gửi lên, bỏ qua các trường null.")
+    @ApiResponse(responseCode = "200", description = "Cập nhật thành công")
+    @ApiResponse(responseCode = "404", description = "Không tìm thấy bản ghi")
     @PatchMapping(value = "/san-phams/{id}", consumes = { "application/json", "application/merge-patch+json" })
     public ResponseEntity<SanPham> partialUpdateSanPham(
-        @PathVariable(value = "id", required = false) final Long id,
+        @Parameter(description = "ID sản phẩm") @PathVariable(value = "id", required = false) final Long id,
         @RequestBody SanPham sanPham
     ) throws URISyntaxException {
         //        log.debug("REST request to partial update SanPham partially : {}, {}", id, sanPham);
@@ -158,6 +175,8 @@ public class SanPhamResource {
      *
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the list of sanPhams in body.
      */
+    @Operation(summary = "Lấy danh sách sản phẩm", description = "Trả về toàn bộ danh sách sản phẩm.")
+    @ApiResponse(responseCode = "200", description = "Thành công")
     @GetMapping("/san-phams")
     public List<SanPham> getAllSanPhams() {
         //        log.debug("REST request to get all SanPhams");
@@ -170,8 +189,11 @@ public class SanPhamResource {
      * @param id the id of the sanPham to retrieve.
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body the sanPham, or with status {@code 404 (Not Found)}.
      */
+    @Operation(summary = "Lấy chi tiết sản phẩm", description = "Lấy thông tin chi tiết sản phẩm theo ID.")
+    @ApiResponse(responseCode = "200", description = "Thành công")
+    @ApiResponse(responseCode = "404", description = "Không tìm thấy bản ghi")
     @GetMapping("/san-phams/{id}")
-    public ResponseEntity<SanPham> getSanPham(@PathVariable Long id) {
+    public ResponseEntity<SanPham> getSanPham(@Parameter(description = "ID sản phẩm") @PathVariable Long id) {
         //        log.debug("REST request to get SanPham : {}", id);
         Optional<SanPham> sanPham = sanPhamRepository.findById(id);
         return ResponseUtil.wrapOrNotFound(sanPham);
@@ -183,8 +205,11 @@ public class SanPhamResource {
      * @param id the id of the sanPham to delete.
      * @return the {@link ResponseEntity} with status {@code 204 (NO_CONTENT)}.
      */
+    @Operation(summary = "Xóa sản phẩm", description = "Xóa sản phẩm theo ID.")
+    @ApiResponse(responseCode = "204", description = "Xóa thành công")
+    @ApiResponse(responseCode = "404", description = "Không tìm thấy bản ghi")
     @DeleteMapping("/san-phams/{id}")
-    public ResponseEntity<Void> deleteSanPham(@PathVariable Long id) {
+    public ResponseEntity<Void> deleteSanPham(@Parameter(description = "ID sản phẩm") @PathVariable Long id) {
         //        log.debug("REST request to delete SanPham : {}", id);
         sanPhamRepository.deleteById(id);
         return ResponseEntity

@@ -2,6 +2,9 @@ package com.mycompany.myapp.web.rest;
 
 import com.mycompany.myapp.service.UserService;
 import com.mycompany.myapp.service.dto.AdminUserDTO;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import java.security.Principal;
 import javax.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
@@ -14,6 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * REST controller for managing the current user's account.
  */
+@Tag(name = "Tài khoản", description = "API quản lý tài khoản người dùng đang đăng nhập")
 @RestController
 @RequestMapping("/api")
 public class AccountResource {
@@ -42,6 +46,12 @@ public class AccountResource {
      * @return the current user.
      * @throws AccountResourceException {@code 500 (Internal Server Error)} if the user couldn't be returned.
      */
+    @Operation(
+        summary = "Lấy thông tin tài khoản hiện tại",
+        description = "Trả về thông tin người dùng đang đăng nhập từ token OAuth2/OIDC."
+    )
+    @ApiResponse(responseCode = "200", description = "Thành công")
+    @ApiResponse(responseCode = "500", description = "Không tìm thấy người dùng")
     @GetMapping("/account")
     @SuppressWarnings("unchecked")
     public AdminUserDTO getAccount(Principal principal) {
@@ -58,6 +68,11 @@ public class AccountResource {
      * @param request the HTTP request.
      * @return the login if the user is authenticated.
      */
+    @Operation(
+        summary = "Kiểm tra trạng thái đăng nhập",
+        description = "Kiểm tra người dùng đã xác thực hay chưa, trả về login nếu đã đăng nhập."
+    )
+    @ApiResponse(responseCode = "200", description = "Thành công")
     @GetMapping("/authenticate")
     public String isAuthenticated(HttpServletRequest request) {
         log.debug("REST request to check if the current user is authenticated");

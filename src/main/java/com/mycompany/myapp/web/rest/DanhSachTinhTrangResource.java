@@ -3,6 +3,10 @@ package com.mycompany.myapp.web.rest;
 import com.mycompany.myapp.domain.DanhSachTinhTrang;
 import com.mycompany.myapp.repository.DanhSachTinhTrangRepository;
 import com.mycompany.myapp.web.rest.errors.BadRequestAlertException;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.List;
@@ -20,6 +24,7 @@ import tech.jhipster.web.util.ResponseUtil;
 /**
  * REST controller for managing {@link com.mycompany.myapp.domain.DanhSachTinhTrang}.
  */
+@Tag(name = "Danh sách tình trạng", description = "API quản lý danh mục tình trạng sản phẩm tiếp nhận")
 @RestController
 @RequestMapping("/api")
 @Transactional
@@ -45,6 +50,9 @@ public class DanhSachTinhTrangResource {
      * @return the {@link ResponseEntity} with status {@code 201 (Created)} and with body the new danhSachTinhTrang, or with status {@code 400 (Bad Request)} if the danhSachTinhTrang has already an ID.
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
+    @Operation(summary = "Tạo mới tình trạng", description = "Tạo mới một bản ghi tình trạng. Trả về lỗi 400 nếu bản ghi đã có ID.")
+    @ApiResponse(responseCode = "201", description = "Tạo thành công")
+    @ApiResponse(responseCode = "400", description = "Dữ liệu không hợp lệ")
     @PostMapping("/danh-sach-tinh-trangs")
     public ResponseEntity<DanhSachTinhTrang> createDanhSachTinhTrang(@RequestBody DanhSachTinhTrang danhSachTinhTrang)
         throws URISyntaxException {
@@ -69,9 +77,13 @@ public class DanhSachTinhTrangResource {
      * or with status {@code 500 (Internal Server Error)} if the danhSachTinhTrang couldn't be updated.
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
+    @Operation(summary = "Cập nhật tình trạng", description = "Cập nhật toàn bộ thông tin tình trạng theo ID.")
+    @ApiResponse(responseCode = "200", description = "Cập nhật thành công")
+    @ApiResponse(responseCode = "400", description = "Dữ liệu không hợp lệ")
+    @ApiResponse(responseCode = "404", description = "Không tìm thấy bản ghi")
     @PutMapping("/danh-sach-tinh-trangs/{id}")
     public ResponseEntity<DanhSachTinhTrang> updateDanhSachTinhTrang(
-        @PathVariable(value = "id", required = false) final Long id,
+        @Parameter(description = "ID tình trạng") @PathVariable(value = "id", required = false) final Long id,
         @RequestBody DanhSachTinhTrang danhSachTinhTrang
     ) throws URISyntaxException {
         //        log.debug("REST request to update DanhSachTinhTrang : {}, {}", id, danhSachTinhTrang);
@@ -104,9 +116,12 @@ public class DanhSachTinhTrangResource {
      * or with status {@code 500 (Internal Server Error)} if the danhSachTinhTrang couldn't be updated.
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
+    @Operation(summary = "Cập nhật một phần tình trạng", description = "Chỉ cập nhật các trường được gửi lên, bỏ qua các trường null.")
+    @ApiResponse(responseCode = "200", description = "Cập nhật thành công")
+    @ApiResponse(responseCode = "404", description = "Không tìm thấy bản ghi")
     @PatchMapping(value = "/danh-sach-tinh-trangs/{id}", consumes = { "application/json", "application/merge-patch+json" })
     public ResponseEntity<DanhSachTinhTrang> partialUpdateDanhSachTinhTrang(
-        @PathVariable(value = "id", required = false) final Long id,
+        @Parameter(description = "ID tình trạng") @PathVariable(value = "id", required = false) final Long id,
         @RequestBody DanhSachTinhTrang danhSachTinhTrang
     ) throws URISyntaxException {
         //        log.debug("REST request to partial update DanhSachTinhTrang partially : {}, {}", id, danhSachTinhTrang);
@@ -155,6 +170,8 @@ public class DanhSachTinhTrangResource {
      *
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the list of danhSachTinhTrangs in body.
      */
+    @Operation(summary = "Lấy danh sách tình trạng", description = "Trả về toàn bộ danh sách tình trạng.")
+    @ApiResponse(responseCode = "200", description = "Thành công")
     @GetMapping("/danh-sach-tinh-trangs")
     public List<DanhSachTinhTrang> getAllDanhSachTinhTrangs() {
         //        log.debug("REST request to get all DanhSachTinhTrangs");
@@ -167,8 +184,11 @@ public class DanhSachTinhTrangResource {
      * @param id the id of the danhSachTinhTrang to retrieve.
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body the danhSachTinhTrang, or with status {@code 404 (Not Found)}.
      */
+    @Operation(summary = "Lấy chi tiết tình trạng", description = "Lấy thông tin chi tiết tình trạng theo ID.")
+    @ApiResponse(responseCode = "200", description = "Thành công")
+    @ApiResponse(responseCode = "404", description = "Không tìm thấy bản ghi")
     @GetMapping("/danh-sach-tinh-trangs/{id}")
-    public ResponseEntity<DanhSachTinhTrang> getDanhSachTinhTrang(@PathVariable Long id) {
+    public ResponseEntity<DanhSachTinhTrang> getDanhSachTinhTrang(@Parameter(description = "ID tình trạng") @PathVariable Long id) {
         //        log.debug("REST request to get DanhSachTinhTrang : {}", id);
         Optional<DanhSachTinhTrang> danhSachTinhTrang = danhSachTinhTrangRepository.findById(id);
         return ResponseUtil.wrapOrNotFound(danhSachTinhTrang);
@@ -180,8 +200,11 @@ public class DanhSachTinhTrangResource {
      * @param id the id of the danhSachTinhTrang to delete.
      * @return the {@link ResponseEntity} with status {@code 204 (NO_CONTENT)}.
      */
+    @Operation(summary = "Xóa tình trạng", description = "Xóa tình trạng theo ID.")
+    @ApiResponse(responseCode = "204", description = "Xóa thành công")
+    @ApiResponse(responseCode = "404", description = "Không tìm thấy bản ghi")
     @DeleteMapping("/danh-sach-tinh-trangs/{id}")
-    public ResponseEntity<Void> deleteDanhSachTinhTrang(@PathVariable Long id) {
+    public ResponseEntity<Void> deleteDanhSachTinhTrang(@Parameter(description = "ID tình trạng") @PathVariable Long id) {
         //        log.debug("REST request to delete DanhSachTinhTrang : {}", id);
         danhSachTinhTrangRepository.deleteById(id);
         return ResponseEntity

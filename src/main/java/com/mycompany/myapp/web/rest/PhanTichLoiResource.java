@@ -3,6 +3,10 @@ package com.mycompany.myapp.web.rest;
 import com.mycompany.myapp.domain.PhanTichLoi;
 import com.mycompany.myapp.repository.PhanTichLoiRepository;
 import com.mycompany.myapp.web.rest.errors.BadRequestAlertException;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.List;
@@ -20,6 +24,7 @@ import tech.jhipster.web.util.ResponseUtil;
 /**
  * REST controller for managing {@link com.mycompany.myapp.domain.PhanTichLoi}.
  */
+@Tag(name = "Phân tích lỗi", description = "API quản lý kết quả phân tích lỗi sản phẩm")
 @RestController
 @RequestMapping("/api")
 @Transactional
@@ -45,6 +50,9 @@ public class PhanTichLoiResource {
      * @return the {@link ResponseEntity} with status {@code 201 (Created)} and with body the new phanTichLoi, or with status {@code 400 (Bad Request)} if the phanTichLoi has already an ID.
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
+    @Operation(summary = "Tạo mới phân tích lỗi", description = "Tạo mới một bản ghi phân tích lỗi. Trả về lỗi 400 nếu bản ghi đã có ID.")
+    @ApiResponse(responseCode = "201", description = "Tạo thành công")
+    @ApiResponse(responseCode = "400", description = "Dữ liệu không hợp lệ")
     @PostMapping("/phan-tich-lois")
     public ResponseEntity<PhanTichLoi> createPhanTichLoi(@RequestBody PhanTichLoi phanTichLoi) throws URISyntaxException {
         //        log.debug("REST request to save PhanTichLoi : {}", phanTichLoi);
@@ -68,9 +76,13 @@ public class PhanTichLoiResource {
      * or with status {@code 500 (Internal Server Error)} if the phanTichLoi couldn't be updated.
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
+    @Operation(summary = "Cập nhật phân tích lỗi", description = "Cập nhật toàn bộ thông tin phân tích lỗi theo ID.")
+    @ApiResponse(responseCode = "200", description = "Cập nhật thành công")
+    @ApiResponse(responseCode = "400", description = "Dữ liệu không hợp lệ")
+    @ApiResponse(responseCode = "404", description = "Không tìm thấy bản ghi")
     @PutMapping("/phan-tich-lois/{id}")
     public ResponseEntity<PhanTichLoi> updatePhanTichLoi(
-        @PathVariable(value = "id", required = false) final Long id,
+        @Parameter(description = "ID phân tích lỗi") @PathVariable(value = "id", required = false) final Long id,
         @RequestBody PhanTichLoi phanTichLoi
     ) throws URISyntaxException {
         //        log.debug("REST request to update PhanTichLoi : {}, {}", id, phanTichLoi);
@@ -103,9 +115,12 @@ public class PhanTichLoiResource {
      * or with status {@code 500 (Internal Server Error)} if the phanTichLoi couldn't be updated.
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
+    @Operation(summary = "Cập nhật một phần phân tích lỗi", description = "Chỉ cập nhật các trường được gửi lên, bỏ qua các trường null.")
+    @ApiResponse(responseCode = "200", description = "Cập nhật thành công")
+    @ApiResponse(responseCode = "404", description = "Không tìm thấy bản ghi")
     @PatchMapping(value = "/phan-tich-lois/{id}", consumes = { "application/json", "application/merge-patch+json" })
     public ResponseEntity<PhanTichLoi> partialUpdatePhanTichLoi(
-        @PathVariable(value = "id", required = false) final Long id,
+        @Parameter(description = "ID phân tích lỗi") @PathVariable(value = "id", required = false) final Long id,
         @RequestBody PhanTichLoi phanTichLoi
     ) throws URISyntaxException {
         //        log.debug("REST request to partial update PhanTichLoi partially : {}, {}", id, phanTichLoi);
@@ -151,6 +166,8 @@ public class PhanTichLoiResource {
      *
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the list of phanTichLois in body.
      */
+    @Operation(summary = "Lấy danh sách phân tích lỗi", description = "Trả về toàn bộ danh sách phân tích lỗi.")
+    @ApiResponse(responseCode = "200", description = "Thành công")
     @GetMapping("/phan-tich-lois")
     public List<PhanTichLoi> getAllPhanTichLois() {
         //        log.debug("REST request to get all PhanTichLois");
@@ -163,8 +180,11 @@ public class PhanTichLoiResource {
      * @param id the id of the phanTichLoi to retrieve.
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body the phanTichLoi, or with status {@code 404 (Not Found)}.
      */
+    @Operation(summary = "Lấy chi tiết phân tích lỗi", description = "Lấy thông tin chi tiết phân tích lỗi theo ID.")
+    @ApiResponse(responseCode = "200", description = "Thành công")
+    @ApiResponse(responseCode = "404", description = "Không tìm thấy bản ghi")
     @GetMapping("/phan-tich-lois/{id}")
-    public ResponseEntity<PhanTichLoi> getPhanTichLoi(@PathVariable Long id) {
+    public ResponseEntity<PhanTichLoi> getPhanTichLoi(@Parameter(description = "ID phân tích lỗi") @PathVariable Long id) {
         //        log.debug("REST request to get PhanTichLoi : {}", id);
         Optional<PhanTichLoi> phanTichLoi = phanTichLoiRepository.findById(id);
         return ResponseUtil.wrapOrNotFound(phanTichLoi);
@@ -176,8 +196,11 @@ public class PhanTichLoiResource {
      * @param id the id of the phanTichLoi to delete.
      * @return the {@link ResponseEntity} with status {@code 204 (NO_CONTENT)}.
      */
+    @Operation(summary = "Xóa phân tích lỗi", description = "Xóa phân tích lỗi theo ID.")
+    @ApiResponse(responseCode = "204", description = "Xóa thành công")
+    @ApiResponse(responseCode = "404", description = "Không tìm thấy bản ghi")
     @DeleteMapping("/phan-tich-lois/{id}")
-    public ResponseEntity<Void> deletePhanTichLoi(@PathVariable Long id) {
+    public ResponseEntity<Void> deletePhanTichLoi(@Parameter(description = "ID phân tích lỗi") @PathVariable Long id) {
         //        log.debug("REST request to delete PhanTichLoi : {}", id);
         phanTichLoiRepository.deleteById(id);
         return ResponseEntity

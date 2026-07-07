@@ -3,6 +3,10 @@ package com.mycompany.myapp.web.rest;
 import com.mycompany.myapp.domain.Loi;
 import com.mycompany.myapp.repository.LoiRepository;
 import com.mycompany.myapp.web.rest.errors.BadRequestAlertException;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.List;
@@ -20,6 +24,7 @@ import tech.jhipster.web.util.ResponseUtil;
 /**
  * REST controller for managing {@link com.mycompany.myapp.domain.Loi}.
  */
+@Tag(name = "Lỗi", description = "API quản lý danh mục lỗi sản phẩm")
 @RestController
 @RequestMapping("/api")
 @Transactional
@@ -45,6 +50,9 @@ public class LoiResource {
      * @return the {@link ResponseEntity} with status {@code 201 (Created)} and with body the new loi, or with status {@code 400 (Bad Request)} if the loi has already an ID.
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
+    @Operation(summary = "Tạo mới lỗi", description = "Tạo mới một bản ghi lỗi. Trả về lỗi 400 nếu bản ghi đã có ID.")
+    @ApiResponse(responseCode = "201", description = "Tạo thành công")
+    @ApiResponse(responseCode = "400", description = "Dữ liệu không hợp lệ")
     @PostMapping("/lois")
     public ResponseEntity<Loi> createLoi(@RequestBody Loi loi) throws URISyntaxException {
         //        log.debug("REST request to save Loi : {}", loi);
@@ -68,9 +76,15 @@ public class LoiResource {
      * or with status {@code 500 (Internal Server Error)} if the loi couldn't be updated.
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
+    @Operation(summary = "Cập nhật lỗi", description = "Cập nhật toàn bộ thông tin lỗi theo ID.")
+    @ApiResponse(responseCode = "200", description = "Cập nhật thành công")
+    @ApiResponse(responseCode = "400", description = "Dữ liệu không hợp lệ")
+    @ApiResponse(responseCode = "404", description = "Không tìm thấy bản ghi")
     @PutMapping("/lois/{id}")
-    public ResponseEntity<Loi> updateLoi(@PathVariable(value = "id", required = false) final Long id, @RequestBody Loi loi)
-        throws URISyntaxException {
+    public ResponseEntity<Loi> updateLoi(
+        @Parameter(description = "ID lỗi") @PathVariable(value = "id", required = false) final Long id,
+        @RequestBody Loi loi
+    ) throws URISyntaxException {
         //        log.debug("REST request to update Loi : {}, {}", id, loi);
         if (loi.getId() == null) {
             throw new BadRequestAlertException("Invalid id", ENTITY_NAME, "idnull");
@@ -101,9 +115,14 @@ public class LoiResource {
      * or with status {@code 500 (Internal Server Error)} if the loi couldn't be updated.
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
+    @Operation(summary = "Cập nhật một phần lỗi", description = "Chỉ cập nhật các trường được gửi lên, bỏ qua các trường null.")
+    @ApiResponse(responseCode = "200", description = "Cập nhật thành công")
+    @ApiResponse(responseCode = "404", description = "Không tìm thấy bản ghi")
     @PatchMapping(value = "/lois/{id}", consumes = { "application/json", "application/merge-patch+json" })
-    public ResponseEntity<Loi> partialUpdateLoi(@PathVariable(value = "id", required = false) final Long id, @RequestBody Loi loi)
-        throws URISyntaxException {
+    public ResponseEntity<Loi> partialUpdateLoi(
+        @Parameter(description = "ID lỗi") @PathVariable(value = "id", required = false) final Long id,
+        @RequestBody Loi loi
+    ) throws URISyntaxException {
         //        log.debug("REST request to partial update Loi partially : {}, {}", id, loi);
         if (loi.getId() == null) {
             throw new BadRequestAlertException("Invalid id", ENTITY_NAME, "idnull");
@@ -156,6 +175,8 @@ public class LoiResource {
      *
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the list of lois in body.
      */
+    @Operation(summary = "Lấy danh sách lỗi", description = "Trả về toàn bộ danh sách lỗi.")
+    @ApiResponse(responseCode = "200", description = "Thành công")
     @GetMapping("/lois")
     public List<Loi> getAllLois() {
         //        log.debug("REST request to get all Lois");
@@ -168,8 +189,11 @@ public class LoiResource {
      * @param id the id of the loi to retrieve.
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body the loi, or with status {@code 404 (Not Found)}.
      */
+    @Operation(summary = "Lấy chi tiết lỗi", description = "Lấy thông tin chi tiết lỗi theo ID.")
+    @ApiResponse(responseCode = "200", description = "Thành công")
+    @ApiResponse(responseCode = "404", description = "Không tìm thấy bản ghi")
     @GetMapping("/lois/{id}")
-    public ResponseEntity<Loi> getLoi(@PathVariable Long id) {
+    public ResponseEntity<Loi> getLoi(@Parameter(description = "ID lỗi") @PathVariable Long id) {
         //        log.debug("REST request to get Loi : {}", id);
         Optional<Loi> loi = loiRepository.findById(id);
         return ResponseUtil.wrapOrNotFound(loi);
@@ -181,8 +205,11 @@ public class LoiResource {
      * @param id the id of the loi to delete.
      * @return the {@link ResponseEntity} with status {@code 204 (NO_CONTENT)}.
      */
+    @Operation(summary = "Xóa lỗi", description = "Xóa lỗi theo ID.")
+    @ApiResponse(responseCode = "204", description = "Xóa thành công")
+    @ApiResponse(responseCode = "404", description = "Không tìm thấy bản ghi")
     @DeleteMapping("/lois/{id}")
-    public ResponseEntity<Void> deleteLoi(@PathVariable Long id) {
+    public ResponseEntity<Void> deleteLoi(@Parameter(description = "ID lỗi") @PathVariable Long id) {
         //        log.debug("REST request to delete Loi : {}", id);
         loiRepository.deleteById(id);
         return ResponseEntity

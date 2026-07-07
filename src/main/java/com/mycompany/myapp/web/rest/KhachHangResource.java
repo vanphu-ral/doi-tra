@@ -3,6 +3,10 @@ package com.mycompany.myapp.web.rest;
 import com.mycompany.myapp.domain.KhachHang;
 import com.mycompany.myapp.repository.KhachHangRepository;
 import com.mycompany.myapp.web.rest.errors.BadRequestAlertException;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.List;
@@ -20,6 +24,7 @@ import tech.jhipster.web.util.ResponseUtil;
 /**
  * REST controller for managing {@link com.mycompany.myapp.domain.KhachHang}.
  */
+@Tag(name = "Khách hàng", description = "API quản lý thông tin khách hàng")
 @RestController
 @RequestMapping("/api")
 @Transactional
@@ -45,6 +50,9 @@ public class KhachHangResource {
      * @return the {@link ResponseEntity} with status {@code 201 (Created)} and with body the new khachHang, or with status {@code 400 (Bad Request)} if the khachHang has already an ID.
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
+    @Operation(summary = "Tạo mới khách hàng", description = "Tạo mới một bản ghi khách hàng. Trả về lỗi 400 nếu bản ghi đã có ID.")
+    @ApiResponse(responseCode = "201", description = "Tạo thành công")
+    @ApiResponse(responseCode = "400", description = "Dữ liệu không hợp lệ")
     @PostMapping("/khach-hangs")
     public ResponseEntity<KhachHang> createKhachHang(@RequestBody KhachHang khachHang) throws URISyntaxException {
         //        log.debug("REST request to save KhachHang : {}", khachHang);
@@ -68,9 +76,13 @@ public class KhachHangResource {
      * or with status {@code 500 (Internal Server Error)} if the khachHang couldn't be updated.
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
+    @Operation(summary = "Cập nhật khách hàng", description = "Cập nhật toàn bộ thông tin khách hàng theo ID.")
+    @ApiResponse(responseCode = "200", description = "Cập nhật thành công")
+    @ApiResponse(responseCode = "400", description = "Dữ liệu không hợp lệ")
+    @ApiResponse(responseCode = "404", description = "Không tìm thấy bản ghi")
     @PutMapping("/khach-hangs/{id}")
     public ResponseEntity<KhachHang> updateKhachHang(
-        @PathVariable(value = "id", required = false) final Long id,
+        @Parameter(description = "ID khách hàng") @PathVariable(value = "id", required = false) final Long id,
         @RequestBody KhachHang khachHang
     ) throws URISyntaxException {
         //        log.debug("REST request to update KhachHang : {}, {}", id, khachHang);
@@ -103,9 +115,12 @@ public class KhachHangResource {
      * or with status {@code 500 (Internal Server Error)} if the khachHang couldn't be updated.
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
+    @Operation(summary = "Cập nhật một phần khách hàng", description = "Chỉ cập nhật các trường được gửi lên, bỏ qua các trường null.")
+    @ApiResponse(responseCode = "200", description = "Cập nhật thành công")
+    @ApiResponse(responseCode = "404", description = "Không tìm thấy bản ghi")
     @PatchMapping(value = "/khach-hangs/{id}", consumes = { "application/json", "application/merge-patch+json" })
     public ResponseEntity<KhachHang> partialUpdateKhachHang(
-        @PathVariable(value = "id", required = false) final Long id,
+        @Parameter(description = "ID khách hàng") @PathVariable(value = "id", required = false) final Long id,
         @RequestBody KhachHang khachHang
     ) throws URISyntaxException {
         //        log.debug("REST request to partial update KhachHang partially : {}, {}", id, khachHang);
@@ -151,6 +166,8 @@ public class KhachHangResource {
      *
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the list of khachHangs in body.
      */
+    @Operation(summary = "Lấy danh sách khách hàng", description = "Trả về toàn bộ danh sách khách hàng.")
+    @ApiResponse(responseCode = "200", description = "Thành công")
     @GetMapping("/khach-hangs")
     public List<KhachHang> getAllKhachHangs() {
         //        log.debug("REST request to get all KhachHangs");
@@ -163,8 +180,11 @@ public class KhachHangResource {
      * @param id the id of the khachHang to retrieve.
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body the khachHang, or with status {@code 404 (Not Found)}.
      */
+    @Operation(summary = "Lấy chi tiết khách hàng", description = "Lấy thông tin chi tiết khách hàng theo ID.")
+    @ApiResponse(responseCode = "200", description = "Thành công")
+    @ApiResponse(responseCode = "404", description = "Không tìm thấy bản ghi")
     @GetMapping("/khach-hangs/{id}")
-    public ResponseEntity<KhachHang> getKhachHang(@PathVariable Long id) {
+    public ResponseEntity<KhachHang> getKhachHang(@Parameter(description = "ID khách hàng") @PathVariable Long id) {
         //        log.debug("REST request to get KhachHang : {}", id);
         Optional<KhachHang> khachHang = khachHangRepository.findById(id);
         return ResponseUtil.wrapOrNotFound(khachHang);
@@ -176,8 +196,11 @@ public class KhachHangResource {
      * @param id the id of the khachHang to delete.
      * @return the {@link ResponseEntity} with status {@code 204 (NO_CONTENT)}.
      */
+    @Operation(summary = "Xóa khách hàng", description = "Xóa khách hàng theo ID.")
+    @ApiResponse(responseCode = "204", description = "Xóa thành công")
+    @ApiResponse(responseCode = "404", description = "Không tìm thấy bản ghi")
     @DeleteMapping("/khach-hangs/{id}")
-    public ResponseEntity<Void> deleteKhachHang(@PathVariable Long id) {
+    public ResponseEntity<Void> deleteKhachHang(@Parameter(description = "ID khách hàng") @PathVariable Long id) {
         //        log.debug("REST request to delete KhachHang : {}", id);
         khachHangRepository.deleteById(id);
         return ResponseEntity

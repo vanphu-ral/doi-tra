@@ -1,0 +1,371 @@
+# ============== Master / danh mục ==============
+
+type TinhThanh {
+    id: Long
+    idTinhThanh: Int
+    name: String
+}
+
+type NhomKhachHang {
+    id: Long
+    tenNhomKhachHang: String
+    ngayTao: DateTime
+    ngayCapNhat: DateTime
+    username: String
+    trangThai: String
+}
+
+type KhachHang {
+    id: Long
+    maKhachHang: String
+    tenKhachHang: String
+    soDienThoai: String
+    diaChi: String
+    nhomKhachHang: NhomKhachHang
+    tinhThanh: TinhThanh
+}
+
+type ChungLoai {
+    id: Long
+    maChungLoai: String
+    tenChungLoai: String
+    ngayTao: DateTime
+    username: String
+}
+
+type NhomSanPham {
+    id: Long
+    name: String
+    timeCreate: String
+    timeUpdate: DateTime
+    username: String
+    trangThai: String
+    chungLoai: ChungLoai
+}
+
+type Kho {
+    id: Long
+    maKho: String
+    tenKho: String
+    ngayTao: DateTime
+    username: String
+}
+
+type Nganh {
+    id: Long
+    maNganh: String
+    tenNganh: String
+    ngayTao: DateTime
+    username: String
+}
+
+type SanPham {
+    id: Long
+    name: String
+    sapCode: String
+    rdCode: String
+    tenChungLoai: String
+    donVi: String
+    toSanXuat: String
+    phanLoai: String
+    nhomSPTheoCongSuat: String
+    nhomSanPham: NhomSanPham
+    kho: Kho
+    nganh: Nganh
+}
+
+type NhomLoi {
+    id: Long
+    maNhomLoi: String
+    tenNhomLoi: String
+    ngayTao: DateTime
+    ngayCapNhat: DateTime
+    username: String
+    ghiChu: String
+    trangThai: String
+}
+
+type Loi {
+    id: Long
+    errCode: String
+    tenLoi: String
+    ngayTao: DateTime
+    ngayCapNhat: DateTime
+    username: String
+    chiChu: String
+    trangThai: String
+    nhomLoi: NhomLoi
+}
+
+type DanhSachTinhTrang {
+    id: Long
+    tenTinhTrangPhanLoai: String
+    ngayTao: DateTime
+    ngayCapNhat: DateTime
+    username: String
+    trangThai: String
+}
+
+# ============== Nghiệp vụ bảo hành ==============
+
+type DonBaoHanh {
+    id: Long
+    maTiepNhan: String
+    ngayTiepNhan: String
+    trangThai: String
+    nhanVienGiaoHang: String
+    ngaykhkb: DateTime
+    nguoiTaoDon: String
+    slTiepNhan: Int
+    slDaPhanTich: Int
+    ghiChu: String
+    ngayTraBienBan: DateTime
+    nguoiNhan: String
+    donBaoHanhId: Int
+    trangThaiIn: String
+    slPhanTich: Int
+    khachHang: KhachHang
+}
+
+type ChiTietSanPhamTiepNhan {
+    id: Long
+    soLuongKhachHang: Int
+    idKho: String
+    idBienBan: String
+    tongLoiKiThuat: Int
+    tongLoiLinhDong: Int
+    ngayPhanLoai: DateTime
+    slTiepNhan: Int
+    slTon: Int
+    tinhTrangBaoHanh: String
+    trangThaiIn: String
+    sanPham: SanPham
+    donBaoHanh: DonBaoHanh
+}
+
+type PhanLoaiChiTietTiepNhan {
+    id: Long
+    soLuong: Int
+    chiTietSanPhamTiepNhan: ChiTietSanPhamTiepNhan
+    danhSachTinhTrang: DanhSachTinhTrang
+}
+
+type PhanTichSanPham {
+    id: Long
+    tenNhanVienPhanTich: String
+    theLoaiPhanTich: String
+    lotNumber: String
+    detail: String
+    soLuong: Int
+    ngayKiemTra: DateTime
+    username: String
+    namSanXuat: String
+    trangThai: String
+    soThuTu: Long
+    phien2: String
+    phien3: String
+    phanLoaiChiTietTiepNhan: PhanLoaiChiTietTiepNhan
+}
+
+type PhanTichLoi {
+    id: Long
+    soLuong: Int
+    ngayPhanTich: DateTime
+    username: String
+    ghiChu: String
+    loi: Loi
+    phanTichSanPham: PhanTichSanPham
+}
+
+type MaBienBan {
+    id: Long
+    maBienBan: String
+    soLanIn: Long
+    loaiBienBan: String
+    maKho: String
+    createdAt: DateTime
+    donBaoHanh: DonBaoHanh
+}
+
+type DanhSachXuatKho {
+    id: Long
+    month: String
+    year: String
+    user: String
+    timeCreate: String
+    timeUpdate: String
+    numberOfUpdate: Int
+}
+
+type ErrorCountResponse {
+    loiKyThuat: Int
+    loiLinhDong: Int
+}
+
+type BienBanGroup {
+    donBaoHanhId: Long!
+    bienBans: [MaBienBan]!
+}
+
+# ============== Response / projection ==============
+
+type DonBaoHanhView {
+    id: Long
+    maTiepNhan: String
+    ngayTiepNhan: String
+    trangThai: String
+    nhanVienGiaoHang: String
+    ngaykhkb: String
+    nguoiTaoDon: String
+    slTiepNhan: Int
+    slDaPhanTich: Int
+    ghiChu: String
+    ngayTraBienBan: String
+    tenKhachHang: String
+    slDaPhanLoai: Int
+    slSanPham: Int
+    tienDo: Int
+    diaChi: String
+    maKhachHang: String
+    nhomKhachHang: String
+    tinhThanh: String
+    ngayTaoDon: String
+    tongTiepNhan: String
+    nguoiNhan: String
+}
+
+type SanPhamView {
+    id: Long
+    tenSanPham: String
+    sapCode: String
+    rdCode: String
+    donVi: String
+    toSanXuat: String
+    phanLoai: String
+    tenNhomSanPham: String
+    tenChungLoai: String
+    tenNganh: String
+    tenKho: String
+    donBaoHanhId: Int
+    maTiepNhan: String
+    idSPTN: Int
+    nhomSPTheoCongSuat: String
+    phanLoaiSP: String
+    slTiepNhan: Int
+    trangThai: String
+    soLuongKhachHang: Int
+}
+
+type TongHopView {
+    chiTietId: Long
+    idSPTN: Long
+    donBaoHanhId: Long
+    tenSanPham: String
+    tenChungLoai: String
+    tenNhomSanPham: String
+    tenNganh: String
+    maTiepNhan: String
+    ngayTiepNhan: String
+    nhanVienGiaoHang: String
+    nguoiTaoDon: String
+    slTiepNhan: Long
+    tenKhachHang: String
+    nhomKhachHang: String
+    tinhThanh: String
+    soLuongTheoTinhTrang: Long
+    tenTinhTrangPhanLoai: String
+    theLoaiPhanTich: String
+    namSanXuat: String
+    soLuongKhachGiao: Long
+    tenNhanVienPhanTich: String
+    lotNumber: String
+    serial: String
+    ngayPhanTich: String
+    soLuongTheoTungLoi: Long
+    tenLoi: String
+    tenNhomLoi: String
+    phanTichSanPhamId: Long
+    loiId: Long
+    tongSoLuong: Long
+    errCode: Long
+    trangThai: String
+    idPhanLoai: Int
+    id: Int
+    idSP: Int
+    phanLoaiSP: Int
+    nhanVienPhanTich: String
+}
+
+type ChiTietXuatKhoView {
+    idSanPham: String
+    tenSanPham: String
+    nganh: String
+    nhomSanPham: String
+    tenChungLoai: String
+    sanPham: String
+    nhomSanPhamTheoCongSuat: String
+    idKhachHang: String
+    tenKhachHang: String
+    quantity: String
+    quantityAvailable: String
+    quantityNotAvailable: String
+}
+
+type TongHopNewView {
+    spId: Int
+    tenSanPham: String
+    nganh: String
+    sanPham: String
+    maSanPham: String
+    nhomSanPham: String
+    chungLoai: String
+    nhomSanPhamTheoCongSuat: String
+    tongDoiTra: Int
+    tongLoi: Int
+    tongLoiKyThuat: Int
+    tongLoiLinhDong: Int
+    soLuongXuatKho: Int
+    tiLeDoiTraLoiKyThuat: Int
+    tiLeDoiTraLoiLinhDong: Int
+    tiLeDoiTra: Int
+    tiLePPMDoiTra: Int
+    loi1: Int
+    loi2: Int
+    loi3: Int
+    loi4: Int
+    loi5: Int
+    loi6: Int
+    loi7: Int
+    loi8: Int
+    loi9: Int
+    loi10: Int
+    loi11: Int
+    loi12: Int
+    loi13: Int
+    loi14: Int
+    loi15: Int
+    loi16: Int
+    loi17: Int
+    loi18: Int
+    loi19: Int
+    loi20: Int
+    loi21: Int
+    loi22: Int
+    loi23: Int
+    loi24: Int
+    loi25: Int
+    loi26: Int
+    loi27: Int
+    loi28: Int
+    loi29: Int
+    loi30: Int
+    loi31: Int
+    loi32: Int
+    loi33: Int
+    loi34: Int
+    loi35: Int
+    loi36: Int
+    loi37: Int
+    loi38: Int
+    loi39: Int
+}

@@ -1,0 +1,72 @@
+type Query {
+    # ---------- CRUD entity GET (tương đương *Resource GET) ----------
+    tinhThanhs: [TinhThanh]!
+    tinhThanh(id: Long!): TinhThanh
+
+    nhomSanPhams: [NhomSanPham]!
+    nhomSanPham(id: Long!): NhomSanPham
+
+    sanPhams: [SanPham]!
+    sanPham(id: Long!): SanPham
+
+    khachHangs: [KhachHang]!
+    khachHang(id: Long!): KhachHang
+
+    nhomKhachHangs: [NhomKhachHang]!
+    nhomKhachHang(id: Long!): NhomKhachHang
+
+    donBaoHanhs: [DonBaoHanh]!
+    donBaoHanh(id: Long!): DonBaoHanh
+
+    chiTietSanPhamTiepNhans: [ChiTietSanPhamTiepNhan]!
+    chiTietSanPhamTiepNhan(id: Long!): ChiTietSanPhamTiepNhan
+
+    phanLoaiChiTietTiepNhans: [PhanLoaiChiTietTiepNhan]!
+    phanLoaiChiTietTiepNhan(id: Long!): PhanLoaiChiTietTiepNhan
+
+    danhSachTinhTrangs: [DanhSachTinhTrang]!
+    danhSachTinhTrang(id: Long!): DanhSachTinhTrang
+
+    phanTichSanPhams: [PhanTichSanPham]!
+    phanTichSanPham(id: Long!): PhanTichSanPham
+
+    phanTichLois: [PhanTichLoi]!
+    phanTichLoi(id: Long!): PhanTichLoi
+
+    lois: [Loi]!
+    loi(id: Long!): Loi
+
+    nhomLois: [NhomLoi]!
+    nhomLoi(id: Long!): NhomLoi
+
+    khos: [Kho]!
+    kho(id: Long!): Kho
+
+    chungLoais: [ChungLoai]!
+    chungLoai(id: Long!): ChungLoai
+
+    nganhs: [Nganh]!
+    nganh(id: Long!): Nganh
+
+    # ---------- Business GET (tương đương Controller GET) ----------
+    phanLoaiChiTietByDonBaoHanh(donBaoHanhId: Long!): [PhanLoaiChiTietTiepNhan]!
+    chiTietDonBaoHanh(id: Long!): [ChiTietSanPhamTiepNhan]!
+    maBienBans(loai: String, idDonBaoHanh: Long, maKho: String): [MaBienBan]!
+    chiTietSanPhamTiepNhanMaxId: ChiTietSanPhamTiepNhan
+    tiepNhan: [DonBaoHanhView]!
+    donBaoHanhByTrangThaiPhanTich: [DonBaoHanh]!
+    phanTichSanPhamByPhanLoaiId(id: Long!): [PhanTichSanPham]!
+    phanTichLoiByPhanTichSanPhamId(id: Long!): [PhanTichLoi]!
+    danhSachLoiHoatDong: [Loi]!
+    bienBanTiepNhanByDonBaoHanhId(id: Long!): MaBienBan
+    bienBanKiemNghiemByDonBaoHanhId(id: Long!): [MaBienBan]!
+    bienBanByDonBaoHanhId(id: Long!): [MaBienBan]!
+    bienBanByDonBaoHanhIds(ids: [Long!]!): [BienBanGroup]!
+    allMaBienBan: [MaBienBan]!
+    tongHopCaculate: [TongHopView]!
+    sanPhamList: [SanPhamView]!
+    tinhToanSoLuongLoi(id: Long!): ErrorCountResponse
+    danhSachNhapKhos: [DanhSachXuatKho]!
+    chiTietXuatKhos(id: Long!): [ChiTietXuatKhoView]!
+    sanPhamGetAll: [TongHopNewView]!
+}

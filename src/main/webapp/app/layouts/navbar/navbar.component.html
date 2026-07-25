@@ -1,6 +1,8 @@
 <div id="sidebar-id" class="sidebar col-md-3">
   <a class="sidebar-brand logo" routerLink="/" (click)="collapseNavbar()">
-    <img src="../../../content/images/logo-rang-dong.webp" alt="Logo-RangDong" class="sidebar-img" />
+    <div class="logo-container" [class.collapsed]="isSidebarCollapsed">
+      <img src="../../../content/images/Ral-iMes%202026.png" alt="Logo Ral-iMes" class="sidebar-img" />
+    </div>
   </a>
 
   <div [ngSwitch]="account !== null">

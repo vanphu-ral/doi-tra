@@ -18,6 +18,7 @@ import { faBoxArchive, faDolly, faFileLines, faMoneyBill, faUserTie } from '@for
 export class NavbarComponent implements OnInit {
   inProduction?: boolean;
   isNavbarCollapsed = true;
+  isSidebarCollapsed = true;
   openAPIEnabled?: boolean;
   version = '';
   account: Account | null = null;
@@ -73,17 +74,19 @@ export class NavbarComponent implements OnInit {
   }
 
   toggleSidebar(): void {
-    const isSidebarCollapsed = sessionStorage.getItem('toggleSidebar');
+    const sidebarState = sessionStorage.getItem('toggleSidebar');
     this.showLogo = sessionStorage.getItem('showLogo')!;
-    if (isSidebarCollapsed === 'open') {
+    if (sidebarState === 'open') {
       this.mainComponent.closeNav();
       document.getElementById('sidebar-id')!.style.width = '50px';
+      this.isSidebarCollapsed = true;
       sessionStorage.setItem('showLogo', 'hide');
       sessionStorage.setItem('toggleSidebar', 'close');
     }
-    if (isSidebarCollapsed === 'close') {
+    if (sidebarState === 'close') {
       this.mainComponent.openNav();
       document.getElementById('sidebar-id')!.style.width = '250px';
+      this.isSidebarCollapsed = false;
       sessionStorage.setItem('showLogo', 'show');
       sessionStorage.setItem('toggleSidebar', 'open');
     }
@@ -92,6 +95,7 @@ export class NavbarComponent implements OnInit {
   toggleSidebar2(): void {
     this.showLogo = 'hide';
     document.getElementById('sidebar-id')!.style.width = '50px';
+    this.isSidebarCollapsed = true;
     this.mainComponent.closeNav2();
     sessionStorage.setItem('toggleSidebar', 'close');
     sessionStorage.setItem('showLogo', 'show');

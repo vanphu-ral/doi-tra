@@ -74,6 +74,7 @@ public class SecurityConfiguration {
         // @formatter:off
         http
             .csrf()
+            .ignoringAntMatchers("/graphql")
             .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
         .and()
             .addFilterBefore(corsFilter, CsrfFilter.class)
@@ -103,6 +104,9 @@ public class SecurityConfiguration {
             .antMatchers("/management/prometheus").permitAll()
             .antMatchers("/management/jhiopenapigroups").permitAll()
             .antMatchers("/graphql").permitAll()
+            .antMatchers("/playground", "/playground/**").permitAll()
+            .antMatchers("/graphiql", "/graphiql/**").permitAll()
+            .antMatchers("/vendor/graphiql/**", "/vendor/playground/**").permitAll()
             .antMatchers("/management/**").hasAnyAuthority(ADMIN_AUTHORITIES)
         .and()
             .oauth2Login()

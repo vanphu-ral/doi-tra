@@ -277,7 +277,7 @@ export class DonBaoHanhComponent implements OnInit {
         height: '0px',
       },
       '.logo': {
-        width: '150px',
+        width: '220px',
         'margin-top': '0',
       },
       '.document-title': {
@@ -438,7 +438,7 @@ export class DonBaoHanhComponent implements OnInit {
   onPrintedCallback?: () => void;
   nguoiNhan = '';
   selectedRowData: any;
-  // logoPath = window.location.origin + '/content/images/logoRD.png';
+  // logoPath = window.location.origin + '/content/images/Logo + mui ten.png';
   @ViewChild('nhapNguoiNhanTemplate', { static: true }) nhapNguoiNhanTemplate!: TemplateRef<any>;
   private isGridReady = false;
   private shouldReloadAfterPopup = false;
@@ -2564,7 +2564,7 @@ export class DonBaoHanhComponent implements OnInit {
   //       if (originalSrc.startsWith('/')) {
   //         absoluteUrl = window.location.origin + originalSrc;
   //       } else {
-  //         // Với relative path như ../../../../content/images/logoRD.png
+  //         // Với relative path như ../../../../content/images/Logo + mui ten.png
   //         absoluteUrl = this.getAbsoluteImagePath(originalSrc);
   //       }
 

@@ -229,6 +229,21 @@ jhipster:
         - account
         - api://default
 # ===================================================================
+# GraphQL (graphql-java-kickstart) — Query layer cho các API GET
+# Endpoint: POST /graphql | Playground: /playground
+# ===================================================================
+graphql:
+  servlet:
+    mapping: /graphql
+    enabled: true
+    cors-enabled: true
+  playground:
+    enabled: true
+    mapping: /playground
+  tools:
+    schema-location-pattern: 'graphql/**/*.graphqls'
+    introspection-enabled: true
+# ===================================================================
 # Application specific properties
 # Add your own application properties here, see the ApplicationProperties class
 # to have type-safe configuration, like in the JHipsterProperties above

@@ -33,12 +33,11 @@ import com.mycompany.myapp.repository.PhanTichSanPhamRepository;
 import com.mycompany.myapp.repository.SanPhamRepository;
 import com.mycompany.myapp.repository.TinhThanhRepository;
 import graphql.kickstart.tools.GraphQLQueryResolver;
-import java.util.List;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * GraphQL Query tương đương các API GET CRUD trên *Resource.
+ * GraphQL Query CRUD GET — có phân trang (page, size, sort).
  */
 @Component
 @Transactional(readOnly = true)
@@ -97,128 +96,128 @@ public class EntityQueryResolver implements GraphQLQueryResolver {
         this.nganhRepository = nganhRepository;
     }
 
-    public List<TinhThanh> tinhThanhs() {
-        return tinhThanhRepository.findAll();
+    public PagePayload tinhThanhs(Integer page, Integer size, String sort) {
+        return PagePayload.from(tinhThanhRepository.findAll(PaginationUtil.pageable(page, size, sort)));
     }
 
     public TinhThanh tinhThanh(Long id) {
         return tinhThanhRepository.findById(id).orElse(null);
     }
 
-    public List<NhomSanPham> nhomSanPhams() {
-        return nhomSanPhamRepository.findAll();
+    public PagePayload nhomSanPhams(Integer page, Integer size, String sort) {
+        return PagePayload.from(nhomSanPhamRepository.findAll(PaginationUtil.pageable(page, size, sort)));
     }
 
     public NhomSanPham nhomSanPham(Long id) {
         return nhomSanPhamRepository.findById(id).orElse(null);
     }
 
-    public List<SanPham> sanPhams() {
-        return sanPhamRepository.findAll();
+    public PagePayload sanPhams(Integer page, Integer size, String sort) {
+        return PagePayload.from(sanPhamRepository.findAll(PaginationUtil.pageable(page, size, sort)));
     }
 
     public SanPham sanPham(Long id) {
         return sanPhamRepository.findById(id).orElse(null);
     }
 
-    public List<KhachHang> khachHangs() {
-        return khachHangRepository.findAll();
+    public PagePayload khachHangs(Integer page, Integer size, String sort) {
+        return PagePayload.from(khachHangRepository.findAll(PaginationUtil.pageable(page, size, sort)));
     }
 
     public KhachHang khachHang(Long id) {
         return khachHangRepository.findById(id).orElse(null);
     }
 
-    public List<NhomKhachHang> nhomKhachHangs() {
-        return nhomKhachHangRepository.findAll();
+    public PagePayload nhomKhachHangs(Integer page, Integer size, String sort) {
+        return PagePayload.from(nhomKhachHangRepository.findAll(PaginationUtil.pageable(page, size, sort)));
     }
 
     public NhomKhachHang nhomKhachHang(Long id) {
         return nhomKhachHangRepository.findById(id).orElse(null);
     }
 
-    public List<DonBaoHanh> donBaoHanhs() {
-        return donBaoHanhRepository.findAll();
+    public PagePayload donBaoHanhs(Integer page, Integer size, String sort) {
+        return PagePayload.from(donBaoHanhRepository.findAll(PaginationUtil.pageable(page, size, sort)));
     }
 
     public DonBaoHanh donBaoHanh(Long id) {
         return donBaoHanhRepository.findById(id).orElse(null);
     }
 
-    public List<ChiTietSanPhamTiepNhan> chiTietSanPhamTiepNhans() {
-        return chiTietSanPhamTiepNhanRepository.findAll();
+    public PagePayload chiTietSanPhamTiepNhans(Integer page, Integer size, String sort) {
+        return PagePayload.from(chiTietSanPhamTiepNhanRepository.findAll(PaginationUtil.pageable(page, size, sort)));
     }
 
     public ChiTietSanPhamTiepNhan chiTietSanPhamTiepNhan(Long id) {
         return chiTietSanPhamTiepNhanRepository.findById(id).orElse(null);
     }
 
-    public List<PhanLoaiChiTietTiepNhan> phanLoaiChiTietTiepNhans() {
-        return phanLoaiChiTietTiepNhanRepository.findAll();
+    public PagePayload phanLoaiChiTietTiepNhans(Integer page, Integer size, String sort) {
+        return PagePayload.from(phanLoaiChiTietTiepNhanRepository.findAll(PaginationUtil.pageable(page, size, sort)));
     }
 
     public PhanLoaiChiTietTiepNhan phanLoaiChiTietTiepNhan(Long id) {
         return phanLoaiChiTietTiepNhanRepository.findById(id).orElse(null);
     }
 
-    public List<DanhSachTinhTrang> danhSachTinhTrangs() {
-        return danhSachTinhTrangRepository.findAll();
+    public PagePayload danhSachTinhTrangs(Integer page, Integer size, String sort) {
+        return PagePayload.from(danhSachTinhTrangRepository.findAll(PaginationUtil.pageable(page, size, sort)));
     }
 
     public DanhSachTinhTrang danhSachTinhTrang(Long id) {
         return danhSachTinhTrangRepository.findById(id).orElse(null);
     }
 
-    public List<PhanTichSanPham> phanTichSanPhams() {
-        return phanTichSanPhamRepository.findAll();
+    public PagePayload phanTichSanPhams(Integer page, Integer size, String sort) {
+        return PagePayload.from(phanTichSanPhamRepository.findAll(PaginationUtil.pageable(page, size, sort)));
     }
 
     public PhanTichSanPham phanTichSanPham(Long id) {
         return phanTichSanPhamRepository.findById(id).orElse(null);
     }
 
-    public List<PhanTichLoi> phanTichLois() {
-        return phanTichLoiRepository.findAll();
+    public PagePayload phanTichLois(Integer page, Integer size, String sort) {
+        return PagePayload.from(phanTichLoiRepository.findAll(PaginationUtil.pageable(page, size, sort)));
     }
 
     public PhanTichLoi phanTichLoi(Long id) {
         return phanTichLoiRepository.findById(id).orElse(null);
     }
 
-    public List<Loi> lois() {
-        return loiRepository.findAll();
+    public PagePayload lois(Integer page, Integer size, String sort) {
+        return PagePayload.from(loiRepository.findAll(PaginationUtil.pageable(page, size, sort)));
     }
 
     public Loi loi(Long id) {
         return loiRepository.findById(id).orElse(null);
     }
 
-    public List<NhomLoi> nhomLois() {
-        return nhomLoiRepository.findAll();
+    public PagePayload nhomLois(Integer page, Integer size, String sort) {
+        return PagePayload.from(nhomLoiRepository.findAll(PaginationUtil.pageable(page, size, sort)));
     }
 
     public NhomLoi nhomLoi(Long id) {
         return nhomLoiRepository.findById(id).orElse(null);
     }
 
-    public List<Kho> khos() {
-        return khoRepository.findAll();
+    public PagePayload khos(Integer page, Integer size, String sort) {
+        return PagePayload.from(khoRepository.findAll(PaginationUtil.pageable(page, size, sort)));
     }
 
     public Kho kho(Long id) {
         return khoRepository.findById(id).orElse(null);
     }
 
-    public List<ChungLoai> chungLoais() {
-        return chungLoaiRepository.findAll();
+    public PagePayload chungLoais(Integer page, Integer size, String sort) {
+        return PagePayload.from(chungLoaiRepository.findAll(PaginationUtil.pageable(page, size, sort)));
     }
 
     public ChungLoai chungLoai(Long id) {
         return chungLoaiRepository.findById(id).orElse(null);
     }
 
-    public List<Nganh> nganhs() {
-        return nganhRepository.findAll();
+    public PagePayload nganhs(Integer page, Integer size, String sort) {
+        return PagePayload.from(nganhRepository.findAll(PaginationUtil.pageable(page, size, sort)));
     }
 
     public Nganh nganh(Long id) {

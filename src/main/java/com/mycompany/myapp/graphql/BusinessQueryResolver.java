@@ -1,19 +1,9 @@
 package com.mycompany.myapp.graphql;
 
 import com.mycompany.myapp.domain.ChiTietSanPhamTiepNhan;
-import com.mycompany.myapp.domain.ChiTietXuatKhoResponse;
-import com.mycompany.myapp.domain.DanhSachXuatKho;
-import com.mycompany.myapp.domain.DonBaoHanh;
-import com.mycompany.myapp.domain.DonBaoHanhResponse;
-import com.mycompany.myapp.domain.Loi;
 import com.mycompany.myapp.domain.MaBienBan;
-import com.mycompany.myapp.domain.PhanLoaiChiTietTiepNhan;
-import com.mycompany.myapp.domain.PhanTichLoi;
-import com.mycompany.myapp.domain.PhanTichSanPham;
 import com.mycompany.myapp.domain.Response;
-import com.mycompany.myapp.domain.SanPhamResponse;
-import com.mycompany.myapp.domain.TongHopNewResponse;
-import com.mycompany.myapp.domain.TongHopResponse;
+import com.mycompany.myapp.repository.DanhSachXuatKhoRepository;
 import com.mycompany.myapp.service.FullServices;
 import graphql.kickstart.tools.GraphQLQueryResolver;
 import java.util.ArrayList;
@@ -22,99 +12,102 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * GraphQL Query tương đương các API GET nghiệp vụ trên Controller.
+ * GraphQL Query nghiệp vụ GET — list có phân trang (page, size).
  */
 @Component
 @Transactional(readOnly = true)
 public class BusinessQueryResolver implements GraphQLQueryResolver {
 
     private final FullServices fullServices;
+    private final DanhSachXuatKhoRepository danhSachXuatKhoRepository;
 
-    public BusinessQueryResolver(FullServices fullServices) {
+    public BusinessQueryResolver(FullServices fullServices, DanhSachXuatKhoRepository danhSachXuatKhoRepository) {
         this.fullServices = fullServices;
+        this.danhSachXuatKhoRepository = danhSachXuatKhoRepository;
     }
 
-    public List<PhanLoaiChiTietTiepNhan> phanLoaiChiTietByDonBaoHanh(Long donBaoHanhId) {
-        return fullServices.getPhanLoaiChiTietByDonBaoHanh(donBaoHanhId);
+    public PagePayload phanLoaiChiTietByDonBaoHanh(Long donBaoHanhId, Integer page, Integer size) {
+        return PagePayload.fromList(fullServices.getPhanLoaiChiTietByDonBaoHanh(donBaoHanhId), page, size);
     }
 
-    public List<ChiTietSanPhamTiepNhan> chiTietDonBaoHanh(Long id) {
-        return fullServices.getChiTietDonBaoHanh(id);
+    public PagePayload chiTietDonBaoHanh(Long id, Integer page, Integer size) {
+        return PagePayload.fromList(fullServices.getChiTietDonBaoHanh(id), page, size);
     }
 
-    public List<MaBienBan> maBienBans(String loai, Long idDonBaoHanh, String maKho) {
-        return fullServices.getAllMaBienBan(loai, idDonBaoHanh, maKho);
+    public PagePayload maBienBans(String loai, Long idDonBaoHanh, String maKho, Integer page, Integer size) {
+        return PagePayload.fromList(fullServices.getAllMaBienBan(loai, idDonBaoHanh, maKho), page, size);
     }
 
     public ChiTietSanPhamTiepNhan chiTietSanPhamTiepNhanMaxId() {
         return fullServices.getMaxId();
     }
 
-    public List<DonBaoHanhResponse> tiepNhan() {
-        return fullServices.tiepNhan();
+    public PagePayload tiepNhan(Integer page, Integer size) {
+        return PagePayload.fromList(fullServices.tiepNhan(), page, size);
     }
 
-    public List<DonBaoHanh> donBaoHanhByTrangThaiPhanTich() {
-        return fullServices.getDonBaoHanhByTrangThai();
+    public PagePayload donBaoHanhByTrangThaiPhanTich(Integer page, Integer size, String sort) {
+        // Dùng kết quả nghiệp vụ rồi phân trang in-memory (trạng thái lọc trong FullServices)
+        return PagePayload.fromList(fullServices.getDonBaoHanhByTrangThai(), page, size);
     }
 
-    public List<PhanTichSanPham> phanTichSanPhamByPhanLoaiId(Long id) {
-        return fullServices.getByPhanLoaiChiTietTiepNhan(id);
+    public PagePayload phanTichSanPhamByPhanLoaiId(Long id, Integer page, Integer size) {
+        return PagePayload.fromList(fullServices.getByPhanLoaiChiTietTiepNhan(id), page, size);
     }
 
-    public List<PhanTichLoi> phanTichLoiByPhanTichSanPhamId(Long id) {
-        return fullServices.getByPhanTichSanPhamId(id);
+    public PagePayload phanTichLoiByPhanTichSanPhamId(Long id, Integer page, Integer size) {
+        return PagePayload.fromList(fullServices.getByPhanTichSanPhamId(id), page, size);
     }
 
-    public List<Loi> danhSachLoiHoatDong() {
-        return fullServices.getLoiByTrangThai("active");
+    public PagePayload danhSachLoiHoatDong(Integer page, Integer size) {
+        return PagePayload.fromList(fullServices.getLoiByTrangThai("active"), page, size);
     }
 
     public MaBienBan bienBanTiepNhanByDonBaoHanhId(Long id) {
         return fullServices.getBienBanTiepNhanByDonBaoHanhId(id);
     }
 
-    public List<MaBienBan> bienBanKiemNghiemByDonBaoHanhId(Long id) {
-        return fullServices.getBienBanKiemNghiemByDonBaoHanhId(id);
+    public PagePayload bienBanKiemNghiemByDonBaoHanhId(Long id, Integer page, Integer size) {
+        return PagePayload.fromList(fullServices.getBienBanKiemNghiemByDonBaoHanhId(id), page, size);
     }
 
-    public List<MaBienBan> bienBanByDonBaoHanhId(Long id) {
-        return fullServices.getBienBanByDonBaoHanhId(id);
+    public PagePayload bienBanByDonBaoHanhId(Long id, Integer page, Integer size) {
+        return PagePayload.fromList(fullServices.getBienBanByDonBaoHanhId(id), page, size);
     }
 
-    public List<BienBanGroup> bienBanByDonBaoHanhIds(List<Long> ids) {
+    public PagePayload bienBanByDonBaoHanhIds(List<Long> ids, Integer page, Integer size) {
         List<BienBanGroup> result = new ArrayList<>();
         for (Long id : ids) {
             result.add(new BienBanGroup(id, fullServices.getBienBanByDonBaoHanhId(id)));
         }
-        return result;
+        return PagePayload.fromList(result, page, size);
     }
 
-    public List<MaBienBan> allMaBienBan() {
-        return fullServices.maBienBanList();
+    public PagePayload allMaBienBan(Integer page, Integer size) {
+        return PagePayload.fromList(fullServices.maBienBanList(), page, size);
     }
 
-    public List<TongHopResponse> tongHopCaculate() {
-        return fullServices.tongHopCaculate();
+    public PagePayload tongHopCaculate(Integer page, Integer size) {
+        return PagePayload.fromList(fullServices.tongHopCaculate(), page, size);
     }
 
-    public List<SanPhamResponse> sanPhamList() {
-        return fullServices.getListSanPham();
+    public PagePayload sanPhamList(Integer page, Integer size) {
+        return PagePayload.fromList(fullServices.getListSanPham(), page, size);
     }
 
     public Response tinhToanSoLuongLoi(Long id) {
         return fullServices.caculateErrors(id);
     }
 
-    public List<DanhSachXuatKho> danhSachNhapKhos() {
-        return fullServices.getDataDsXuatKho();
+    public PagePayload danhSachNhapKhos(Integer page, Integer size, String sort) {
+        return PagePayload.from(danhSachXuatKhoRepository.findAll(PaginationUtil.pageable(page, size, sort)));
     }
 
-    public List<ChiTietXuatKhoResponse> chiTietXuatKhos(Long id) {
-        return fullServices.getAllDataChiTietXuatKho(id);
+    public PagePayload chiTietXuatKhos(Long id, Integer page, Integer size) {
+        return PagePayload.fromList(fullServices.getAllDataChiTietXuatKho(id), page, size);
     }
 
-    public List<TongHopNewResponse> sanPhamGetAll() {
-        return fullServices.getListSanPhamOrigin();
+    public PagePayload sanPhamGetAll(Integer page, Integer size) {
+        return PagePayload.fromList(fullServices.getListSanPhamOrigin(), page, size);
     }
 }

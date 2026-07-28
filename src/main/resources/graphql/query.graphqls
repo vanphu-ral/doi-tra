@@ -1,72 +1,72 @@
 type Query {
-    # ---------- CRUD entity GET (tương đương *Resource GET) ----------
-    tinhThanhs: [TinhThanh]!
+    # ---------- CRUD entity GET (có phân trang) ----------
+    tinhThanhs(page: Int = 0, size: Int = 20, sort: String = "id,asc"): TinhThanhPage!
     tinhThanh(id: Long!): TinhThanh
 
-    nhomSanPhams: [NhomSanPham]!
+    nhomSanPhams(page: Int = 0, size: Int = 20, sort: String = "id,asc"): NhomSanPhamPage!
     nhomSanPham(id: Long!): NhomSanPham
 
-    sanPhams: [SanPham]!
+    sanPhams(page: Int = 0, size: Int = 20, sort: String = "id,asc"): SanPhamPage!
     sanPham(id: Long!): SanPham
 
-    khachHangs: [KhachHang]!
+    khachHangs(page: Int = 0, size: Int = 20, sort: String = "id,asc"): KhachHangPage!
     khachHang(id: Long!): KhachHang
 
-    nhomKhachHangs: [NhomKhachHang]!
+    nhomKhachHangs(page: Int = 0, size: Int = 20, sort: String = "id,asc"): NhomKhachHangPage!
     nhomKhachHang(id: Long!): NhomKhachHang
 
-    donBaoHanhs: [DonBaoHanh]!
+    donBaoHanhs(page: Int = 0, size: Int = 20, sort: String = "id,asc"): DonBaoHanhPage!
     donBaoHanh(id: Long!): DonBaoHanh
 
-    chiTietSanPhamTiepNhans: [ChiTietSanPhamTiepNhan]!
+    chiTietSanPhamTiepNhans(page: Int = 0, size: Int = 20, sort: String = "id,asc"): ChiTietSanPhamTiepNhanPage!
     chiTietSanPhamTiepNhan(id: Long!): ChiTietSanPhamTiepNhan
 
-    phanLoaiChiTietTiepNhans: [PhanLoaiChiTietTiepNhan]!
+    phanLoaiChiTietTiepNhans(page: Int = 0, size: Int = 20, sort: String = "id,asc"): PhanLoaiChiTietTiepNhanPage!
     phanLoaiChiTietTiepNhan(id: Long!): PhanLoaiChiTietTiepNhan
 
-    danhSachTinhTrangs: [DanhSachTinhTrang]!
+    danhSachTinhTrangs(page: Int = 0, size: Int = 20, sort: String = "id,asc"): DanhSachTinhTrangPage!
     danhSachTinhTrang(id: Long!): DanhSachTinhTrang
 
-    phanTichSanPhams: [PhanTichSanPham]!
+    phanTichSanPhams(page: Int = 0, size: Int = 20, sort: String = "id,asc"): PhanTichSanPhamPage!
     phanTichSanPham(id: Long!): PhanTichSanPham
 
-    phanTichLois: [PhanTichLoi]!
+    phanTichLois(page: Int = 0, size: Int = 20, sort: String = "id,asc"): PhanTichLoiPage!
     phanTichLoi(id: Long!): PhanTichLoi
 
-    lois: [Loi]!
+    lois(page: Int = 0, size: Int = 20, sort: String = "id,asc"): LoiPage!
     loi(id: Long!): Loi
 
-    nhomLois: [NhomLoi]!
+    nhomLois(page: Int = 0, size: Int = 20, sort: String = "id,asc"): NhomLoiPage!
     nhomLoi(id: Long!): NhomLoi
 
-    khos: [Kho]!
+    khos(page: Int = 0, size: Int = 20, sort: String = "id,asc"): KhoPage!
     kho(id: Long!): Kho
 
-    chungLoais: [ChungLoai]!
+    chungLoais(page: Int = 0, size: Int = 20, sort: String = "id,asc"): ChungLoaiPage!
     chungLoai(id: Long!): ChungLoai
 
-    nganhs: [Nganh]!
+    nganhs(page: Int = 0, size: Int = 20, sort: String = "id,asc"): NganhPage!
     nganh(id: Long!): Nganh
 
-    # ---------- Business GET (tương đương Controller GET) ----------
-    phanLoaiChiTietByDonBaoHanh(donBaoHanhId: Long!): [PhanLoaiChiTietTiepNhan]!
-    chiTietDonBaoHanh(id: Long!): [ChiTietSanPhamTiepNhan]!
-    maBienBans(loai: String, idDonBaoHanh: Long, maKho: String): [MaBienBan]!
+    # ---------- Business GET (có phân trang cho list) ----------
+    phanLoaiChiTietByDonBaoHanh(donBaoHanhId: Long!, page: Int = 0, size: Int = 20): PhanLoaiChiTietTiepNhanPage!
+    chiTietDonBaoHanh(id: Long!, page: Int = 0, size: Int = 20): ChiTietSanPhamTiepNhanPage!
+    maBienBans(loai: String, idDonBaoHanh: Long, maKho: String, page: Int = 0, size: Int = 20): MaBienBanPage!
     chiTietSanPhamTiepNhanMaxId: ChiTietSanPhamTiepNhan
-    tiepNhan: [DonBaoHanhView]!
-    donBaoHanhByTrangThaiPhanTich: [DonBaoHanh]!
-    phanTichSanPhamByPhanLoaiId(id: Long!): [PhanTichSanPham]!
-    phanTichLoiByPhanTichSanPhamId(id: Long!): [PhanTichLoi]!
-    danhSachLoiHoatDong: [Loi]!
+    tiepNhan(page: Int = 0, size: Int = 20): DonBaoHanhViewPage!
+    donBaoHanhByTrangThaiPhanTich(page: Int = 0, size: Int = 20, sort: String = "id,asc"): DonBaoHanhPage!
+    phanTichSanPhamByPhanLoaiId(id: Long!, page: Int = 0, size: Int = 20): PhanTichSanPhamPage!
+    phanTichLoiByPhanTichSanPhamId(id: Long!, page: Int = 0, size: Int = 20): PhanTichLoiPage!
+    danhSachLoiHoatDong(page: Int = 0, size: Int = 20): LoiPage!
     bienBanTiepNhanByDonBaoHanhId(id: Long!): MaBienBan
-    bienBanKiemNghiemByDonBaoHanhId(id: Long!): [MaBienBan]!
-    bienBanByDonBaoHanhId(id: Long!): [MaBienBan]!
-    bienBanByDonBaoHanhIds(ids: [Long!]!): [BienBanGroup]!
-    allMaBienBan: [MaBienBan]!
-    tongHopCaculate: [TongHopView]!
-    sanPhamList: [SanPhamView]!
+    bienBanKiemNghiemByDonBaoHanhId(id: Long!, page: Int = 0, size: Int = 20): MaBienBanPage!
+    bienBanByDonBaoHanhId(id: Long!, page: Int = 0, size: Int = 20): MaBienBanPage!
+    bienBanByDonBaoHanhIds(ids: [Long!]!, page: Int = 0, size: Int = 20): BienBanGroupPage!
+    allMaBienBan(page: Int = 0, size: Int = 20): MaBienBanPage!
+    tongHopCaculate(page: Int = 0, size: Int = 20): TongHopViewPage!
+    sanPhamList(page: Int = 0, size: Int = 20): SanPhamViewPage!
     tinhToanSoLuongLoi(id: Long!): ErrorCountResponse
-    danhSachNhapKhos: [DanhSachXuatKho]!
-    chiTietXuatKhos(id: Long!): [ChiTietXuatKhoView]!
-    sanPhamGetAll: [TongHopNewView]!
+    danhSachNhapKhos(page: Int = 0, size: Int = 20, sort: String = "id,asc"): DanhSachXuatKhoPage!
+    chiTietXuatKhos(id: Long!, page: Int = 0, size: Int = 20): ChiTietXuatKhoViewPage!
+    sanPhamGetAll(page: Int = 0, size: Int = 20): TongHopNewViewPage!
 }

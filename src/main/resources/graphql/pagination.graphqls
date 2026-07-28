@@ -1,0 +1,133 @@
+# Tham số phân trang dùng chung:
+#   page: trang (bắt đầu từ 0, mặc định 0)
+#   size: số bản ghi / trang (mặc định 20, tối đa 500)
+#   sort: "field" hoặc "field,asc" / "field,desc" (mặc định "id,asc" với query entity)
+
+type PageInfo {
+    page: Int!
+    size: Int!
+    totalElements: Long!
+    totalPages: Int!
+    hasNext: Boolean!
+    hasPrevious: Boolean!
+}
+
+type TinhThanhPage {
+    content: [TinhThanh]!
+    pageInfo: PageInfo!
+}
+
+type NhomSanPhamPage {
+    content: [NhomSanPham]!
+    pageInfo: PageInfo!
+}
+
+type SanPhamPage {
+    content: [SanPham]!
+    pageInfo: PageInfo!
+}
+
+type KhachHangPage {
+    content: [KhachHang]!
+    pageInfo: PageInfo!
+}
+
+type NhomKhachHangPage {
+    content: [NhomKhachHang]!
+    pageInfo: PageInfo!
+}
+
+type DonBaoHanhPage {
+    content: [DonBaoHanh]!
+    pageInfo: PageInfo!
+}
+
+type ChiTietSanPhamTiepNhanPage {
+    content: [ChiTietSanPhamTiepNhan]!
+    pageInfo: PageInfo!
+}
+
+type PhanLoaiChiTietTiepNhanPage {
+    content: [PhanLoaiChiTietTiepNhan]!
+    pageInfo: PageInfo!
+}
+
+type DanhSachTinhTrangPage {
+    content: [DanhSachTinhTrang]!
+    pageInfo: PageInfo!
+}
+
+type PhanTichSanPhamPage {
+    content: [PhanTichSanPham]!
+    pageInfo: PageInfo!
+}
+
+type PhanTichLoiPage {
+    content: [PhanTichLoi]!
+    pageInfo: PageInfo!
+}
+
+type LoiPage {
+    content: [Loi]!
+    pageInfo: PageInfo!
+}
+
+type NhomLoiPage {
+    content: [NhomLoi]!
+    pageInfo: PageInfo!
+}
+
+type KhoPage {
+    content: [Kho]!
+    pageInfo: PageInfo!
+}
+
+type ChungLoaiPage {
+    content: [ChungLoai]!
+    pageInfo: PageInfo!
+}
+
+type NganhPage {
+    content: [Nganh]!
+    pageInfo: PageInfo!
+}
+
+type MaBienBanPage {
+    content: [MaBienBan]!
+    pageInfo: PageInfo!
+}
+
+type DonBaoHanhViewPage {
+    content: [DonBaoHanhView]!
+    pageInfo: PageInfo!
+}
+
+type TongHopViewPage {
+    content: [TongHopView]!
+    pageInfo: PageInfo!
+}
+
+type SanPhamViewPage {
+    content: [SanPhamView]!
+    pageInfo: PageInfo!
+}
+
+type DanhSachXuatKhoPage {
+    content: [DanhSachXuatKho]!
+    pageInfo: PageInfo!
+}
+
+type ChiTietXuatKhoViewPage {
+    content: [ChiTietXuatKhoView]!
+    pageInfo: PageInfo!
+}
+
+type TongHopNewViewPage {
+    content: [TongHopNewView]!
+    pageInfo: PageInfo!
+}
+
+type BienBanGroupPage {
+    content: [BienBanGroup]!
+    pageInfo: PageInfo!
+}

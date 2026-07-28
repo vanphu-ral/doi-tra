@@ -11,6 +11,7 @@ from pathlib import Path
 OUT = Path(r"D:\RangDongProject\Doi-tra\Ban-production\RD_SourceCode\doi-tra\docs")
 OUT.mkdir(parents=True, exist_ok=True)
 FILE = OUT / "API_GraphQL_DOI_TRA.docx"
+FILE_ALT = OUT / "API_GraphQL_DOI_TRA_v1.2.docx"
 
 doc = Document()
 for section in doc.sections:
@@ -93,8 +94,8 @@ set_run_font(r, size=13, bold=True)
 meta = doc.add_paragraph()
 meta.alignment = WD_ALIGN_PARAGRAPH.CENTER
 r = meta.add_run(
-    "Phiên bản: 1.1 (có phân trang)  |  Endpoint: POST /graphql  |  Playground: /playground\n"
-    "Query đọc dữ liệu (GET). Các query danh sách trả về kiểu *Page với pageInfo."
+    "Phiên bản: 1.2 (phân trang + ví dụ FE TypeScript)  |  Endpoint: POST /graphql  |  Playground: /playground\n"
+    "Query đọc dữ liệu (GET). File ví dụ TS: docs/graphql-api.examples.ts"
 )
 set_run_font(r, size=10)
 doc.add_paragraph()
@@ -400,62 +401,567 @@ mapping = [
 add_para("Các entity CRUD còn lại tương tự: list → *s(page,size,sort), detail → *(id).")
 add_table(["REST GET", "GraphQL Query"], mapping)
 
-# ========== 7 EXAMPLES ==========
-add_heading_styled("7. Ví dụ truy vấn", 1)
+def add_code(text, size=9):
+    """Đoạn code monospaced (Courier New)."""
+    p = doc.add_paragraph()
+    run = p.add_run(text)
+    set_run_font(run, name="Courier New", size=size)
+    p.paragraph_format.space_after = Pt(8)
+    p.paragraph_format.space_before = Pt(2)
+    return p
 
-add_para("7.1. Phân trang đơn bảo hành", bold=True)
+
+def add_example_block(title, gql_query, ts_code, json_result):
+    add_para(title, bold=True, size=12)
+    add_para("a) Câu query GraphQL", bold=True, size=10)
+    add_code(gql_query)
+    add_para("b) Code TypeScript trên FE (apollo-angular)", bold=True, size=10)
+    add_code(ts_code)
+    add_para("c) Kết quả trả về mẫu (JSON)", bold=True, size=10)
+    add_code(json_result)
+
+
+# ========== 7 FE SETUP ==========
+add_heading_styled("7. Gọi GraphQL từ Frontend (TypeScript)", 1)
 add_para(
-    "query {\n"
-    "  donBaoHanhs(page: 1, size: 20, sort: \"maTiepNhan,asc\") {\n"
+    "Project dùng Angular 13 + apollo-angular. File ví dụ đầy đủ: docs/graphql-api.examples.ts. "
+    "Cấu hình Apollo trỏ endpoint nội bộ app (không nhầm với GraphQL QMS ngoài)."
+)
+add_para("7.1. Cấu hình Apollo uri", bold=True)
+add_code(
+    "import { APOLLO_OPTIONS } from 'apollo-angular';\n"
+    "import { HttpLink } from 'apollo-angular/http';\n"
+    "import { InMemoryCache } from '@apollo/client/core';\n\n"
+    "// Trong NgModule providers:\n"
+    "{\n"
+    "  provide: APOLLO_OPTIONS,\n"
+    "  useFactory: (httpLink: HttpLink) => ({\n"
+    "    cache: new InMemoryCache(),\n"
+    "    link: httpLink.create({ uri: '/graphql' }), // hoặc http://localhost:8086/graphql\n"
+    "  }),\n"
+    "  deps: [HttpLink],\n"
+    "}"
+)
+add_para("7.2. Kiểu phân trang dùng chung (TypeScript)", bold=True)
+add_code(
+    "export interface PageInfo {\n"
+    "  page: number;\n"
+    "  size: number;\n"
+    "  totalElements: number;\n"
+    "  totalPages: number;\n"
+    "  hasNext: boolean;\n"
+    "  hasPrevious: boolean;\n"
+    "}\n\n"
+    "export interface PageResult<T> {\n"
+    "  content: T[];\n"
+    "  pageInfo: PageInfo;\n"
+    "}"
+)
+
+# ========== 8 EXAMPLES ==========
+add_heading_styled("8. Ví dụ query + kết quả + code FE", 1)
+add_para(
+    "Mỗi ví dụ gồm: (a) GraphQL query, (b) TypeScript gọi Apollo, (c) JSON response mẫu. "
+    "Const/query đầy đủ nằm trong docs/graphql-api.examples.ts."
+)
+
+add_example_block(
+    "8.1. donBaoHanhs — danh sách đơn bảo hành (có phân trang)",
+    "query DonBaoHanhs($page: Int = 0, $size: Int = 20, $sort: String = \"id,desc\") {\n"
+    "  donBaoHanhs(page: $page, size: $size, sort: $sort) {\n"
     "    content {\n"
+    "      id maTiepNhan ngayTiepNhan trangThai slTiepNhan\n"
+    "      khachHang { id maKhachHang tenKhachHang }\n"
+    "    }\n"
+    "    pageInfo { page size totalElements totalPages hasNext hasPrevious }\n"
+    "  }\n"
+    "}",
+    "import { Apollo, gql } from 'apollo-angular';\n"
+    "import { map } from 'rxjs/operators';\n\n"
+    "const DON_BAO_HANHS_QUERY = gql`\n"
+    "  query DonBaoHanhs($page: Int = 0, $size: Int = 20, $sort: String = \"id,desc\") {\n"
+    "    donBaoHanhs(page: $page, size: $size, sort: $sort) {\n"
+    "      content { id maTiepNhan trangThai khachHang { tenKhachHang } }\n"
+    "      pageInfo { page size totalElements totalPages hasNext hasPrevious }\n"
+    "    }\n"
+    "  }\n"
+    "`;\n\n"
+    "// Trong service/component:\n"
+    "this.apollo.query({\n"
+    "  query: DON_BAO_HANHS_QUERY,\n"
+    "  variables: { page: 0, size: 20, sort: 'id,desc' },\n"
+    "  fetchPolicy: 'network-only',\n"
+    "}).pipe(map(res => res.data.donBaoHanhs))\n"
+    "  .subscribe(page => {\n"
+    "    console.log(page.content, page.pageInfo);\n"
+    "  });",
+    "{\n"
+    "  \"data\": {\n"
+    "    \"donBaoHanhs\": {\n"
+    "      \"content\": [\n"
+    "        {\n"
+    "          \"id\": 101,\n"
+    "          \"maTiepNhan\": \"TN-2026-0001\",\n"
+    "          \"ngayTiepNhan\": \"2026-07-20\",\n"
+    "          \"trangThai\": \"CHO_PHAN_TICH\",\n"
+    "          \"slTiepNhan\": 12,\n"
+    "          \"khachHang\": {\n"
+    "            \"id\": 5,\n"
+    "            \"maKhachHang\": \"KH001\",\n"
+    "            \"tenKhachHang\": \"Công ty ABC\"\n"
+    "          }\n"
+    "        }\n"
+    "      ],\n"
+    "      \"pageInfo\": {\n"
+    "        \"page\": 0,\n"
+    "        \"size\": 20,\n"
+    "        \"totalElements\": 135,\n"
+    "        \"totalPages\": 7,\n"
+    "        \"hasNext\": true,\n"
+    "        \"hasPrevious\": false\n"
+    "      }\n"
+    "    }\n"
+    "  }\n"
+    "}",
+)
+
+add_example_block(
+    "8.2. donBaoHanh — chi tiết 1 đơn theo id",
+    "query DonBaoHanh($id: Long!) {\n"
+    "  donBaoHanh(id: $id) {\n"
+    "    id maTiepNhan ngayTiepNhan trangThai\n"
+    "    nhanVienGiaoHang ghiChu slTiepNhan slDaPhanTich\n"
+    "    khachHang { maKhachHang tenKhachHang diaChi }\n"
+    "  }\n"
+    "}",
+    "const DON_BAO_HANH_BY_ID_QUERY = gql`\n"
+    "  query DonBaoHanh($id: Long!) {\n"
+    "    donBaoHanh(id: $id) {\n"
     "      id maTiepNhan trangThai\n"
+    "      khachHang { maKhachHang tenKhachHang diaChi }\n"
+    "    }\n"
+    "  }\n"
+    "`;\n\n"
+    "this.apollo.query({\n"
+    "  query: DON_BAO_HANH_BY_ID_QUERY,\n"
+    "  variables: { id: 101 },\n"
+    "}).subscribe(res => console.log(res.data.donBaoHanh));",
+    "{\n"
+    "  \"data\": {\n"
+    "    \"donBaoHanh\": {\n"
+    "      \"id\": 101,\n"
+    "      \"maTiepNhan\": \"TN-2026-0001\",\n"
+    "      \"ngayTiepNhan\": \"2026-07-20\",\n"
+    "      \"trangThai\": \"CHO_PHAN_TICH\",\n"
+    "      \"nhanVienGiaoHang\": \"Nguyễn Văn A\",\n"
+    "      \"ghiChu\": null,\n"
+    "      \"slTiepNhan\": 12,\n"
+    "      \"slDaPhanTich\": 0,\n"
+    "      \"khachHang\": {\n"
+    "        \"maKhachHang\": \"KH001\",\n"
+    "        \"tenKhachHang\": \"Công ty ABC\",\n"
+    "        \"diaChi\": \"Hà Nội\"\n"
+    "      }\n"
+    "    }\n"
+    "  }\n"
+    "}",
+)
+
+add_example_block(
+    "8.3. tiepNhan — danh sách tiếp nhận (view)",
+    "query TiepNhan($page: Int = 0, $size: Int = 20) {\n"
+    "  tiepNhan(page: $page, size: $size) {\n"
+    "    content {\n"
+    "      id maTiepNhan ngayTiepNhan trangThai\n"
+    "      tenKhachHang maKhachHang tinhThanh\n"
+    "      slTiepNhan tienDo nguoiTaoDon\n"
+    "    }\n"
+    "    pageInfo { page size totalElements totalPages hasNext hasPrevious }\n"
+    "  }\n"
+    "}",
+    "const TIEP_NHAN_QUERY = gql`\n"
+    "  query TiepNhan($page: Int = 0, $size: Int = 20) {\n"
+    "    tiepNhan(page: $page, size: $size) {\n"
+    "      content { id maTiepNhan tenKhachHang trangThai tienDo }\n"
+    "      pageInfo { page totalPages hasNext hasPrevious }\n"
+    "    }\n"
+    "  }\n"
+    "`;\n\n"
+    "loadPage(page: number): void {\n"
+    "  this.apollo.query({\n"
+    "    query: TIEP_NHAN_QUERY,\n"
+    "    variables: { page, size: 20 },\n"
+    "    fetchPolicy: 'network-only',\n"
+    "  }).subscribe(res => {\n"
+    "    this.rows = res.data.tiepNhan.content;\n"
+    "    this.pageInfo = res.data.tiepNhan.pageInfo;\n"
+    "  });\n"
+    "}",
+    "{\n"
+    "  \"data\": {\n"
+    "    \"tiepNhan\": {\n"
+    "      \"content\": [{\n"
+    "        \"id\": 101,\n"
+    "        \"maTiepNhan\": \"TN-2026-0001\",\n"
+    "        \"ngayTiepNhan\": \"2026-07-20\",\n"
+    "        \"trangThai\": \"DANG_TIEP_NHAN\",\n"
+    "        \"tenKhachHang\": \"Công ty ABC\",\n"
+    "        \"maKhachHang\": \"KH001\",\n"
+    "        \"tinhThanh\": \"Hà Nội\",\n"
+    "        \"slTiepNhan\": 12,\n"
+    "        \"tienDo\": 40,\n"
+    "        \"nguoiTaoDon\": \"nv.tiepnhan\"\n"
+    "      }],\n"
+    "      \"pageInfo\": {\n"
+    "        \"page\": 0, \"size\": 20, \"totalElements\": 48,\n"
+    "        \"totalPages\": 3, \"hasNext\": true, \"hasPrevious\": false\n"
+    "      }\n"
+    "    }\n"
+    "  }\n"
+    "}",
+)
+
+add_example_block(
+    "8.4. chiTietDonBaoHanh — dòng sản phẩm theo đơn",
+    "query ChiTietDonBaoHanh($id: Long!, $page: Int = 0, $size: Int = 50) {\n"
+    "  chiTietDonBaoHanh(id: $id, page: $page, size: $size) {\n"
+    "    content {\n"
+    "      id slTiepNhan soLuongKhachHang slTon\n"
+    "      sanPham { id name sapCode rdCode donVi }\n"
+    "    }\n"
+    "    pageInfo { page size totalElements totalPages hasNext }\n"
+    "  }\n"
+    "}",
+    "const CHI_TIET_DON_BAO_HANH_QUERY = gql`\n"
+    "  query ChiTietDonBaoHanh($id: Long!, $page: Int = 0, $size: Int = 50) {\n"
+    "    chiTietDonBaoHanh(id: $id, page: $page, size: $size) {\n"
+    "      content { id slTiepNhan sanPham { name sapCode } }\n"
+    "      pageInfo { totalElements hasNext }\n"
+    "    }\n"
+    "  }\n"
+    "`;\n\n"
+    "this.apollo.query({\n"
+    "  query: CHI_TIET_DON_BAO_HANH_QUERY,\n"
+    "  variables: { id: 101, page: 0, size: 50 },\n"
+    "}).subscribe(res => this.chiTiets = res.data.chiTietDonBaoHanh.content);",
+    "{\n"
+    "  \"data\": {\n"
+    "    \"chiTietDonBaoHanh\": {\n"
+    "      \"content\": [{\n"
+    "        \"id\": 501,\n"
+    "        \"slTiepNhan\": 5,\n"
+    "        \"soLuongKhachHang\": 5,\n"
+    "        \"slTon\": 2,\n"
+    "        \"sanPham\": {\n"
+    "          \"id\": 88,\n"
+    "          \"name\": \"Đèn LED 9W\",\n"
+    "          \"sapCode\": \"SAP-LED-9W\",\n"
+    "          \"rdCode\": \"RD-LED-9W\",\n"
+    "          \"donVi\": \"Cái\"\n"
+    "        }\n"
+    "      }],\n"
+    "      \"pageInfo\": {\n"
+    "        \"page\": 0, \"size\": 50, \"totalElements\": 3,\n"
+    "        \"totalPages\": 1, \"hasNext\": false\n"
+    "      }\n"
+    "    }\n"
+    "  }\n"
+    "}",
+)
+
+add_example_block(
+    "8.5. donBaoHanhByTrangThaiPhanTich — đơn chờ/đang phân tích",
+    "query DonChoPhanTich($page: Int = 0, $size: Int = 20) {\n"
+    "  donBaoHanhByTrangThaiPhanTich(page: $page, size: $size) {\n"
+    "    content {\n"
+    "      id maTiepNhan trangThai ngayTiepNhan\n"
+    "      slTiepNhan slDaPhanTich\n"
     "      khachHang { tenKhachHang }\n"
     "    }\n"
     "    pageInfo { page size totalElements totalPages hasNext }\n"
     "  }\n"
-    "}"
-)
-
-add_para("7.2. Tiếp nhận + chuyển trang", bold=True)
-add_para(
-    "query($page: Int!, $size: Int!) {\n"
-    "  tiepNhan(page: $page, size: $size) {\n"
-    "    content { id maTiepNhan tenKhachHang trangThai tienDo }\n"
-    "    pageInfo { page totalPages hasNext hasPrevious }\n"
-    "  }\n"
-    "}"
-)
-
-add_para("7.3. Chi tiết đơn (có phân trang dòng SP)", bold=True)
-add_para(
-    "query($id: Long!) {\n"
-    "  chiTietDonBaoHanh(id: $id, page: 0, size: 50) {\n"
-    "    content {\n"
-    "      id slTiepNhan\n"
-    "      sanPham { name sapCode }\n"
+    "}",
+    "const DON_CHO_PHAN_TICH_QUERY = gql`\n"
+    "  query DonChoPhanTich($page: Int = 0, $size: Int = 20) {\n"
+    "    donBaoHanhByTrangThaiPhanTich(page: $page, size: $size) {\n"
+    "      content { id maTiepNhan trangThai khachHang { tenKhachHang } }\n"
+    "      pageInfo { page totalElements hasNext }\n"
     "    }\n"
-    "    pageInfo { totalElements }\n"
+    "  }\n"
+    "`;\n\n"
+    "this.apollo.watchQuery({\n"
+    "  query: DON_CHO_PHAN_TICH_QUERY,\n"
+    "  variables: { page: 0, size: 20 },\n"
+    "}).valueChanges.subscribe(res => {\n"
+    "  this.donList = res.data.donBaoHanhByTrangThaiPhanTich.content;\n"
+    "});",
+    "{\n"
+    "  \"data\": {\n"
+    "    \"donBaoHanhByTrangThaiPhanTich\": {\n"
+    "      \"content\": [{\n"
+    "        \"id\": 110,\n"
+    "        \"maTiepNhan\": \"TN-2026-0015\",\n"
+    "        \"trangThai\": \"CHO_PHAN_TICH\",\n"
+    "        \"ngayTiepNhan\": \"2026-07-25\",\n"
+    "        \"slTiepNhan\": 8,\n"
+    "        \"slDaPhanTich\": 0,\n"
+    "        \"khachHang\": { \"tenKhachHang\": \"Đại lý XYZ\" }\n"
+    "      }],\n"
+    "      \"pageInfo\": {\n"
+    "        \"page\": 0, \"size\": 20, \"totalElements\": 12,\n"
+    "        \"totalPages\": 1, \"hasNext\": false\n"
+    "      }\n"
+    "    }\n"
+    "  }\n"
+    "}",
+)
+
+add_example_block(
+    "8.6. phanTichSanPhamByPhanLoaiId + phanTichLoiByPhanTichSanPhamId",
+    "query PhanTichSpByPl($id: Long!, $page: Int = 0, $size: Int = 50) {\n"
+    "  phanTichSanPhamByPhanLoaiId(id: $id, page: $page, size: $size) {\n"
+    "    content {\n"
+    "      id tenNhanVienPhanTich theLoaiPhanTich\n"
+    "      lotNumber soLuong namSanXuat trangThai ngayKiemTra\n"
+    "    }\n"
+    "    pageInfo { page totalElements hasNext }\n"
+    "  }\n"
+    "}\n\n"
+    "query PhanTichLoiByPtsp($id: Long!, $page: Int = 0, $size: Int = 50) {\n"
+    "  phanTichLoiByPhanTichSanPhamId(id: $id, page: $page, size: $size) {\n"
+    "    content {\n"
+    "      id soLuong ghiChu\n"
+    "      loi { id errCode tenLoi }\n"
+    "    }\n"
+    "    pageInfo { page totalElements hasNext }\n"
+    "  }\n"
+    "}",
+    "loadPhanTich(plId: number, ptspId: number): void {\n"
+    "  this.apollo.query({\n"
+    "    query: PHAN_TICH_SP_BY_PL_QUERY,\n"
+    "    variables: { id: plId, page: 0, size: 50 },\n"
+    "  }).subscribe(r => this.ptsp = r.data.phanTichSanPhamByPhanLoaiId.content);\n\n"
+    "  this.apollo.query({\n"
+    "    query: PHAN_TICH_LOI_BY_PTSP_QUERY,\n"
+    "    variables: { id: ptspId, page: 0, size: 50 },\n"
+    "  }).subscribe(r => this.loiList = r.data.phanTichLoiByPhanTichSanPhamId.content);\n"
+    "}",
+    "{\n"
+    "  \"data\": {\n"
+    "    \"phanTichSanPhamByPhanLoaiId\": {\n"
+    "      \"content\": [{\n"
+    "        \"id\": 77,\n"
+    "        \"tenNhanVienPhanTich\": \"Trần B\",\n"
+    "        \"theLoaiPhanTich\": \"KyThuat\",\n"
+    "        \"lotNumber\": \"LOT-240715-01\",\n"
+    "        \"soLuong\": 2,\n"
+    "        \"namSanXuat\": \"2024\",\n"
+    "        \"trangThai\": \"DONE\",\n"
+    "        \"ngayKiemTra\": \"2026-07-26T08:30:00+07:00\"\n"
+    "      }],\n"
+    "      \"pageInfo\": { \"page\": 0, \"totalElements\": 1, \"hasNext\": false }\n"
+    "    }\n"
+    "  }\n"
+    "}\n\n"
+    "{\n"
+    "  \"data\": {\n"
+    "    \"phanTichLoiByPhanTichSanPhamId\": {\n"
+    "      \"content\": [{\n"
+    "        \"id\": 301,\n"
+    "        \"soLuong\": 2,\n"
+    "        \"ghiChu\": \"Cháy driver\",\n"
+    "        \"loi\": { \"id\": 12, \"errCode\": \"E012\", \"tenLoi\": \"Cháy mạch\" }\n"
+    "      }],\n"
+    "      \"pageInfo\": { \"page\": 0, \"totalElements\": 1, \"hasNext\": false }\n"
+    "    }\n"
+    "  }\n"
+    "}",
+)
+
+add_example_block(
+    "8.7. bienBanByDonBaoHanhIds — biên bản theo nhiều đơn",
+    "query BienBanByIds($ids: [Long!]!, $page: Int = 0, $size: Int = 20) {\n"
+    "  bienBanByDonBaoHanhIds(ids: $ids, page: $page, size: $size) {\n"
+    "    content {\n"
+    "      donBaoHanhId\n"
+    "      bienBans { id maBienBan loaiBienBan soLanIn }\n"
+    "    }\n"
+    "    pageInfo { page totalElements hasNext }\n"
+    "  }\n"
+    "}",
+    "const BIEN_BAN_BY_IDS_QUERY = gql`\n"
+    "  query BienBanByIds($ids: [Long!]!, $page: Int = 0, $size: Int = 20) {\n"
+    "    bienBanByDonBaoHanhIds(ids: $ids, page: $page, size: $size) {\n"
+    "      content {\n"
+    "        donBaoHanhId\n"
+    "        bienBans { id maBienBan loaiBienBan soLanIn }\n"
+    "      }\n"
+    "      pageInfo { page totalElements hasNext }\n"
+    "    }\n"
+    "  }\n"
+    "`;\n\n"
+    "this.apollo.query({\n"
+    "  query: BIEN_BAN_BY_IDS_QUERY,\n"
+    "  variables: { ids: [101, 102], page: 0, size: 20 },\n"
+    "}).subscribe(res => this.groups = res.data.bienBanByDonBaoHanhIds.content);",
+    "{\n"
+    "  \"data\": {\n"
+    "    \"bienBanByDonBaoHanhIds\": {\n"
+    "      \"content\": [{\n"
+    "        \"donBaoHanhId\": 101,\n"
+    "        \"bienBans\": [\n"
+    "          { \"id\": 1, \"maBienBan\": \"BB-TN-101\", \"loaiBienBan\": \"TIEP_NHAN\", \"soLanIn\": 1 },\n"
+    "          { \"id\": 2, \"maBienBan\": \"BB-KN-101\", \"loaiBienBan\": \"KIEM_NGHIEM\", \"soLanIn\": 2 }\n"
+    "        ]\n"
+    "      }],\n"
+    "      \"pageInfo\": { \"page\": 0, \"totalElements\": 1, \"hasNext\": false }\n"
+    "    }\n"
+    "  }\n"
+    "}",
+)
+
+add_example_block(
+    "8.8. tinhToanSoLuongLoi — đếm lỗi (không phân trang)",
+    "query TinhToanSoLuongLoi($id: Long!) {\n"
+    "  tinhToanSoLuongLoi(id: $id) {\n"
+    "    loiKyThuat\n"
+    "    loiLinhDong\n"
+    "  }\n"
+    "}",
+    "const TINH_TOAN_SO_LUONG_LOI_QUERY = gql`\n"
+    "  query TinhToanSoLuongLoi($id: Long!) {\n"
+    "    tinhToanSoLuongLoi(id: $id) { loiKyThuat loiLinhDong }\n"
+    "  }\n"
+    "`;\n\n"
+    "this.apollo.query({\n"
+    "  query: TINH_TOAN_SO_LUONG_LOI_QUERY,\n"
+    "  variables: { id: 501 },\n"
+    "}).subscribe(res => {\n"
+    "  this.loiKyThuat = res.data.tinhToanSoLuongLoi.loiKyThuat;\n"
+    "  this.loiLinhDong = res.data.tinhToanSoLuongLoi.loiLinhDong;\n"
+    "});",
+    "{\n"
+    "  \"data\": {\n"
+    "    \"tinhToanSoLuongLoi\": {\n"
+    "      \"loiKyThuat\": 5,\n"
+    "      \"loiLinhDong\": 2\n"
+    "    }\n"
+    "  }\n"
+    "}",
+)
+
+add_example_block(
+    "8.9. danhSachNhapKhos + sanPhamGetAll (xuất kho / tổng hợp)",
+    "query DanhSachNhapKhos($page: Int = 0, $size: Int = 20, $sort: String = \"id,desc\") {\n"
+    "  danhSachNhapKhos(page: $page, size: $size, sort: $sort) {\n"
+    "    content { id month year user timeCreate numberOfUpdate }\n"
+    "    pageInfo { page totalElements hasNext }\n"
+    "  }\n"
+    "}\n\n"
+    "query SanPhamGetAll($page: Int = 0, $size: Int = 50) {\n"
+    "  sanPhamGetAll(page: $page, size: $size) {\n"
+    "    content {\n"
+    "      spId tenSanPham maSanPham nganh\n"
+    "      tongDoiTra tongLoiKyThuat tongLoiLinhDong\n"
+    "      tiLeDoiTra tiLePPMDoiTra\n"
+    "    }\n"
+    "    pageInfo { page totalElements totalPages hasNext }\n"
+    "  }\n"
+    "}",
+    "this.apollo.query({\n"
+    "  query: DANH_SACH_NHAP_KHOS_QUERY,\n"
+    "  variables: { page: 0, size: 20, sort: 'id,desc' },\n"
+    "}).subscribe(r => this.headers = r.data.danhSachNhapKhos.content);\n\n"
+    "this.apollo.query({\n"
+    "  query: SAN_PHAM_GET_ALL_QUERY,\n"
+    "  variables: { page: 0, size: 50 },\n"
+    "}).subscribe(r => this.tongHop = r.data.sanPhamGetAll.content);",
+    "{\n"
+    "  \"data\": {\n"
+    "    \"danhSachNhapKhos\": {\n"
+    "      \"content\": [{\n"
+    "        \"id\": 3, \"month\": \"07\", \"year\": \"2026\",\n"
+    "        \"user\": \"admin\", \"timeCreate\": \"2026-07-01\",\n"
+    "        \"numberOfUpdate\": 2\n"
+    "      }],\n"
+    "      \"pageInfo\": { \"page\": 0, \"totalElements\": 5, \"hasNext\": false }\n"
+    "    }\n"
+    "  }\n"
+    "}\n\n"
+    "{\n"
+    "  \"data\": {\n"
+    "    \"sanPhamGetAll\": {\n"
+    "      \"content\": [{\n"
+    "        \"spId\": 88,\n"
+    "        \"tenSanPham\": \"Đèn LED 9W\",\n"
+    "        \"maSanPham\": \"SAP-LED-9W\",\n"
+    "        \"nganh\": \"Chiếu sáng\",\n"
+    "        \"tongDoiTra\": 15,\n"
+    "        \"tongLoiKyThuat\": 10,\n"
+    "        \"tongLoiLinhDong\": 5,\n"
+    "        \"tiLeDoiTra\": 2,\n"
+    "        \"tiLePPMDoiTra\": 120\n"
+    "      }],\n"
+    "      \"pageInfo\": {\n"
+    "        \"page\": 0, \"totalElements\": 200,\n"
+    "        \"totalPages\": 4, \"hasNext\": true\n"
+    "      }\n"
+    "    }\n"
+    "  }\n"
+    "}",
+)
+
+add_para("8.10. Mẫu service Angular tổng hợp", bold=True, size=12)
+add_code(
+    "import { Injectable } from '@angular/core';\n"
+    "import { Apollo } from 'apollo-angular';\n"
+    "import { Observable } from 'rxjs';\n"
+    "import { map } from 'rxjs/operators';\n"
+    "import {\n"
+    "  DON_BAO_HANHS_QUERY,\n"
+    "  DonBaoHanhsResponse,\n"
+    "  PageResult,\n"
+    "  DonBaoHanhItem,\n"
+    "} from './graphql-api.examples'; // copy từ docs/\n\n"
+    "@Injectable({ providedIn: 'root' })\n"
+    "export class DoiTraGraphqlService {\n"
+    "  constructor(private apollo: Apollo) {}\n\n"
+    "  getDonBaoHanhs(page = 0, size = 20, sort = 'id,desc'): Observable<PageResult<DonBaoHanhItem>> {\n"
+    "    return this.apollo\n"
+    "      .query<DonBaoHanhsResponse>({\n"
+    "        query: DON_BAO_HANHS_QUERY,\n"
+    "        variables: { page, size, sort },\n"
+    "        fetchPolicy: 'network-only',\n"
+    "      })\n"
+    "      .pipe(map(res => res.data!.donBaoHanhs));\n"
     "  }\n"
     "}"
 )
 
-# ========== 8 NOTES ==========
-add_heading_styled("8. Lưu ý", 1)
+# ========== 9 NOTES ==========
+add_heading_styled("9. Lưu ý", 1)
 notes = [
-    "Breaking change so với v1.0: query list không còn trả [Type]! trực tiếp mà trả TypePage! (content + pageInfo).",
+    "File TypeScript ví dụ: docs/graphql-api.examples.ts — copy vào app/shared hoặc entity service khi tích hợp FE.",
+    "Breaking change so với v1.0: query list trả TypePage! (content + pageInfo), không còn mảng thuần.",
     "page bắt đầu từ 0; size mặc định 20, tối đa 500.",
-    "sort chỉ áp dụng chắc chắn cho query entity/DB. Business list phân trang in-memory sau khi FullServices trả về.",
-    "Business list lớn (tongHopCaculate, sanPhamGetAll…) vẫn load full rồi cắt trang — cần tối ưu DB sau nếu dữ liệu rất lớn.",
+    "sort chỉ chắc chắn với query entity/DB; business list phân trang in-memory.",
+    "Apollo uri nội bộ: '/graphql' (cùng host app). Không dùng nhầm http://192.168.68.61:8081/graphql (QMS).",
     "Mutation (ghi) chưa có trên GraphQL; vẫn dùng REST POST/PUT/DELETE.",
-    "Playground: http://<host>:8086/playground.",
+    "Playground thử query: http://<host>:8086/playground.",
 ]
 for i, n in enumerate(notes, 1):
     add_para(f"{i}. {n}")
 
 footer = doc.add_paragraph()
 footer.alignment = WD_ALIGN_PARAGRAPH.CENTER
-r = footer.add_run("— Hết tài liệu (v1.1) —")
+r = footer.add_run("— Hết tài liệu (v1.2) —")
 set_run_font(r, size=10, bold=True, color=RGBColor(89, 89, 89))
 
-doc.save(FILE)
-print(f"Created: {FILE}")
+try:
+    doc.save(FILE)
+    print(f"Created: {FILE}")
+except PermissionError:
+    doc.save(FILE_ALT)
+    print(f"File đang bị khóa, đã lưu bản mới: {FILE_ALT}")
+    print(f"Hãy đóng Word rồi đổi tên/ghi đè {FILE.name} nếu cần.")
+

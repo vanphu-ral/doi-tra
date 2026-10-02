@@ -162,22 +162,41 @@
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
 }
 
+// ghi đè style global .popup-background (width 104vw, margin-left âm, padding-left)
+// để popup phân tích chi tiết phủ đúng viewport, không bị lệch phải / tràn xuống dưới
+.popup-background.nested-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  z-index: 1040;
+}
+
 .popup-container.fixed-layout {
   display: flex;
   flex-direction: column;
+  position: relative;
   height: 100vh;
+  min-height: 0;
   width: 100vw;
   top: 0;
+  left: 0;
+  border-radius: 0;
   background: #fff;
   box-sizing: border-box;
   overflow: hidden;
   font-size: 14px;
   z-index: 999;
-  padding: 1rem 4rem 1rem 3rem;
+  padding: 1rem 2rem;
 }
 
 /* Header & Footer */
 .fixed-top {
+  flex-shrink: 0;
   position: sticky;
   top: 0;
   z-index: 1000;
@@ -193,8 +212,64 @@
   background: #f9f9f9;
   padding: 0.75rem 1rem;
   box-shadow: 0 -2px 4px rgba(0, 0, 0, 0.05);
-  max-height: 200px;
-  overflow-y: auto;
+  // chiếm khoảng 1/3 chiều cao popup, không bị co lại bởi vùng Chi tiết lỗi
+  flex: 0 0 auto;
+  height: 33vh;
+  min-height: 220px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+
+  // tiêu đề + nút full screen cùng hàng
+  .chi-tiet-sp-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+
+    .section-title {
+      margin-bottom: 0.5rem;
+    }
+  }
+
+  .chi-tiet-sp-form {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  // chỉ phần bảng cuộn, header được đóng băng
+  .fixed-header-table {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+
+    .table {
+      margin-bottom: 0;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background-color: #006699;
+    }
+  }
+
+  // chế độ full screen
+  &.chi-tiet-sp-fullscreen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100vw;
+    height: 100vh;
+    min-height: 0;
+    z-index: 1060;
+    padding: 1rem 1.5rem;
+  }
 }
 
 .popup-overlay {
@@ -280,7 +355,8 @@
 
 /* Nội dung scroll */
 .scrollable-middle {
-  flex: 1;
+  flex: 1 1 auto;
+  min-height: 0; // cho phép vùng Chi tiết lỗi co lại và scroll bên trong
   overflow-y: auto;
   padding: 2.5rem 1rem;
   background: #fff;

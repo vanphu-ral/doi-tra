@@ -260,6 +260,9 @@
                 <th scope="col" jhiSortBy="id" style="width: 6em">
                   <span class="span-table-phantich">SL còn lại</span>
                 </th>
+                <th scope="col" style="width: 8em">
+                  <span class="span-table-phantich">Tổng lỗi (KT + LĐ)</span>
+                </th>
                 <th scope="col" jhiSortBy="id" style="width: 6em">
                   <span class="span-table-phantich">Tiến độ (%)</span>
                 </th>
@@ -275,6 +278,10 @@
                 <td>{{ listOfChiTietSanPhamPhanTich[indexOfPhanTichSanPham].slTiepNhan }}</td>
                 <td>{{ listOfChiTietSanPhamPhanTich[indexOfPhanTichSanPham].slDaPhanTich }}</td>
                 <td>{{ listOfChiTietSanPhamPhanTich[indexOfPhanTichSanPham].slConLai }}</td>
+                <td title="Lỗi kỹ thuật: {{ tongLoiChiTietSP.kyThuat }} | Lỗi linh động: {{ tongLoiChiTietSP.linhDong }}">
+                  <strong>{{ tongLoiChiTietSP.tong }}</strong>
+                  <small class="text-muted"> ({{ tongLoiChiTietSP.kyThuat }} + {{ tongLoiChiTietSP.linhDong }})</small>
+                </td>
                 <td>
                   <input
                     type="range"
@@ -377,9 +384,19 @@
     </div>
 
     <!-- --------------------------------------------- Table chi tiết phân tích sản phẩm--------------------------------------------------- -->
-    <div class="fixed-bottom">
-      <h2 class="section-title">Chi tiết thông tin sản phẩm</h2>
-      <form action="">
+    <div class="fixed-bottom" [class.chi-tiet-sp-fullscreen]="isFullScreenChiTietSP">
+      <div class="chi-tiet-sp-title-row">
+        <h2 class="section-title">Chi tiết thông tin sản phẩm</h2>
+        <button
+          type="button"
+          class="btn btn-sm btn-outline-secondary btn-toggle-fullscreen"
+          [title]="isFullScreenChiTietSP ? 'Thu nhỏ (Esc)' : 'Mở rộng toàn màn hình'"
+          (click)="toggleFullScreenChiTietSP()"
+        >
+          <fa-icon [icon]="isFullScreenChiTietSP ? faCompress : faExpand"></fa-icon>
+        </button>
+      </div>
+      <form action="" class="chi-tiet-sp-form">
         <div class="fixed-header-table">
           <table class="table table-striped">
             <thead style="background-color: #006699">

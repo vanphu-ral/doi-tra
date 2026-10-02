@@ -23,7 +23,7 @@ import {
   ExtensionName,
 } from 'angular-slickgrid';
 import { IDonBaoHanh } from './../../don-bao-hanh/don-bao-hanh.model';
-import { ChangeDetectorRef, Component, ElementRef, Input, OnInit, TemplateRef, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, HostListener, Input, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { HttpResponse, HttpClient } from '@angular/common/http';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 
@@ -35,7 +35,7 @@ import { Account } from 'app/core/auth/account.model';
 import dayjs from 'dayjs/esm';
 import { IKho } from 'app/entities/kho/kho.model';
 import { KhoService } from 'app/entities/kho/service/kho.service';
-import { faBarcode, faL, faPrint, faTrash, faInfoCircle, faEye } from '@fortawesome/free-solid-svg-icons';
+import { faBarcode, faL, faPrint, faTrash, faInfoCircle, faEye, faExpand, faCompress } from '@fortawesome/free-solid-svg-icons';
 import { NavbarComponent } from 'app/layouts/navbar/navbar.component';
 import { ConstantPool } from '@angular/compiler';
 import { forkJoin } from 'rxjs';
@@ -184,6 +184,8 @@ export class PhanTichSanPhamComponent implements OnInit {
   popupPTMTN = false;
   popupChiTietLoi = false;
   popupShowChiTietLoi = false;
+  // bật tắt full screen bảng Chi tiết thông tin sản phẩm
+  isFullScreenChiTietSP = false;
   fixKhaiBaoLoi = false;
   type = '';
   //biến đóng mở popup
@@ -415,6 +417,8 @@ export class PhanTichSanPhamComponent implements OnInit {
   faBarcode = faBarcode;
   faTrash = faTrash;
   faEye = faEye;
+  faExpand = faExpand;
+  faCompress = faCompress;
   faInfoCircle = faInfoCircle;
   @ViewChild('scanLotModal') scanLotModal?: TemplateRef<any>;
   @ViewChild('detailModal') detailModalTpl?: TemplateRef<any>;
@@ -1169,7 +1173,28 @@ export class PhanTichSanPhamComponent implements OnInit {
     this.popupShowChiTietLoi = false;
   }
 
+  // tổng lỗi kỹ thuật + lỗi linh động của bảng Chi tiết thông tin sản phẩm
+  get tongLoiChiTietSP(): { kyThuat: number; linhDong: number; tong: number } {
+    let kyThuat = 0;
+    let linhDong = 0;
+    for (const item of this.listOfPhanTichSanPhamByPLCTTN) {
+      kyThuat += Number(item.loiKyThuat) || 0;
+      linhDong += Number(item.loiLinhDong) || 0;
+    }
+    return { kyThuat, linhDong, tong: kyThuat + linhDong };
+  }
+
+  toggleFullScreenChiTietSP(): void {
+    this.isFullScreenChiTietSP = !this.isFullScreenChiTietSP;
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscapeFullScreenChiTietSP(): void {
+    this.isFullScreenChiTietSP = false;
+  }
+
   closePopup(): void {
+    this.isFullScreenChiTietSP = false;
     this.popupChiTietLoi = false;
     this.scanLot = true;
     this.scanSerial = true;

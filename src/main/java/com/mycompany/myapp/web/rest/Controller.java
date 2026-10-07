@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Map;
 import javax.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -250,9 +251,28 @@ public class Controller {
     }
 
     //☺ delete khai bao loi
+    // NOT_SUPPORTED: không chạy trong transaction của controller, để service tự quản lý transaction
+    // -> lỗi khi xóa được bắt tại đây và trả về response thay vì UnexpectedRollbackException
     @DeleteMapping("/phan-tich-loi/delete/{id}")
-    public void deleteItem(@PathVariable Long id) {
-        this.fullServices.deleteItem(id);
+    @Transactional(Transactional.TxType.NOT_SUPPORTED)
+    public ResponseEntity<Map<String, Object>> deleteItem(@PathVariable Long id) {
+        Map<String, Object> body = new HashMap<>();
+        body.put("id", id);
+        try {
+            boolean deleted = this.fullServices.deleteItem(id);
+            if (!deleted) {
+                body.put("success", false);
+                body.put("message", "Không tìm thấy bản ghi phân tích sản phẩm có id " + id);
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body(body);
+            }
+            body.put("success", true);
+            body.put("message", "Xóa thành công");
+            return ResponseEntity.ok(body);
+        } catch (Exception e) {
+            body.put("success", false);
+            body.put("message", "Xóa thất bại: " + e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(body);
+        }
     }
 
     // * ============================== quản lý sản phẩm ===========================

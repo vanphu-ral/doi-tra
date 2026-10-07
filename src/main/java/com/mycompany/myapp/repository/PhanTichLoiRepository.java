@@ -20,6 +20,7 @@ public interface PhanTichLoiRepository extends JpaRepository<PhanTichLoi, Long> 
     PhanTichLoi findByPhanTichSanPhamId(Long id);
     void deleteByPhanTichSanPhamId(Long id);
 
+    @Modifying
     @Query(value = "delete from `phan_tich_loi` where phan_tich_san_pham_id = ?1 ;", nativeQuery = true)
     public void deleteItem(Long id);
 

@@ -508,7 +508,7 @@
                 <td class="body-column">{{ data.loiLinhDong }}</td>
                 <td class="body-column">
                   <div class="btn-table">
-                    <button class="btn btn-danger" (click)="deleteKhaiBaoLoi(i)">
+                    <button type="button" class="btn btn-danger" [disabled]="isDeletingKhaiBaoLoi" (click)="confirmDeleteKhaiBaoLoi(i)">
                       <fa-icon [icon]="faTrash"></fa-icon>
                     </button>
                   </div>
@@ -518,6 +518,31 @@
           </table>
         </div>
       </form>
+    </div>
+
+    <!-- Popup xác nhận xóa bản ghi Chi tiết thông tin sản phẩm -->
+    <div class="confirm-delete-overlay" *ngIf="deleteConfirmIndex !== null" (click)="cancelDeleteKhaiBaoLoi()">
+      <div class="confirm-delete-box" role="alertdialog" aria-modal="true" (click)="$event.stopPropagation()">
+        <h4 class="confirm-delete-title">Xác nhận xóa</h4>
+        <p class="confirm-delete-text">
+          Bạn có chắc chắn muốn xóa bản ghi STT <strong>{{ deleteConfirmIndex + 1 }}</strong>
+          <ng-container *ngIf="listOfPhanTichSanPhamByPLCTTN[deleteConfirmIndex] as row">
+            - <strong>{{ row.tenSanPham }}</strong>
+            <span *ngIf="row.lotNumber"> (LOT: {{ row.lotNumber }})</span>
+          </ng-container>
+          không?
+        </p>
+        <div class="confirm-delete-actions">
+          <button type="button" class="btn btn-secondary" (click)="cancelDeleteKhaiBaoLoi()">Hủy</button>
+          <button type="button" class="btn btn-danger" (click)="acceptDeleteKhaiBaoLoi()">Xóa</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Snackbar kết quả xóa -->
+    <div class="snackbar" *ngIf="snackbar" [ngClass]="'snackbar-' + snackbar.type" role="status" aria-live="polite">
+      <span>{{ snackbar.message }}</span>
+      <button type="button" class="snackbar-close" aria-label="Đóng" (click)="snackbar = null">&times;</button>
     </div>
   </div>
   <!-- Modal nhập LOT -->

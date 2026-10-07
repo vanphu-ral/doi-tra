@@ -186,6 +186,12 @@ export class PhanTichSanPhamComponent implements OnInit {
   popupShowChiTietLoi = false;
   // bật tắt full screen bảng Chi tiết thông tin sản phẩm
   isFullScreenChiTietSP = false;
+  // index bản ghi đang chờ xác nhận xóa ở bảng Chi tiết thông tin sản phẩm
+  deleteConfirmIndex: number | null = null;
+  isDeletingKhaiBaoLoi = false;
+  // snackbar hiển thị kết quả xóa
+  snackbar: { message: string; type: 'success' | 'error' } | null = null;
+  snackbarTimer?: number;
   fixKhaiBaoLoi = false;
   type = '';
   //biến đóng mở popup
@@ -2587,24 +2593,63 @@ export class PhanTichSanPhamComponent implements OnInit {
     }
   }
 
+  // mở popup xác nhận trước khi xóa
+  confirmDeleteKhaiBaoLoi(index: number): void {
+    this.deleteConfirmIndex = index;
+  }
+
+  cancelDeleteKhaiBaoLoi(): void {
+    this.deleteConfirmIndex = null;
+  }
+
+  acceptDeleteKhaiBaoLoi(): void {
+    if (this.deleteConfirmIndex === null) {
+      return;
+    }
+    const index = this.deleteConfirmIndex;
+    this.deleteConfirmIndex = null;
+    this.deleteKhaiBaoLoi(index);
+  }
+
+  showSnackbar(message: string, type: 'success' | 'error'): void {
+    window.clearTimeout(this.snackbarTimer);
+    this.snackbar = { message, type };
+    this.snackbarTimer = window.setTimeout(() => (this.snackbar = null), 3000);
+  }
+
   deleteKhaiBaoLoi(index: number): void {
     const product = this.listOfPhanTichSanPhamByPLCTTN[index];
     const id = product.id;
 
     // Nếu đã lưu backend, gọi API xóa
-    if (id !== undefined) {
+    if (id !== undefined && id !== null) {
+      this.isDeletingKhaiBaoLoi = true;
       this.http
         // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
-        .delete(`api/phan-tich-loi/delete/${id}`)
-        .subscribe(() => {
-          // sau khi xóa thành công, xóa khỏi UI
-          this.listOfPhanTichSanPhamByPLCTTN.splice(index, 1);
-          this.recalculateDonBaoHanh();
+        .delete<{ success: boolean; message: string }>(`api/phan-tich-loi/delete/${id}`)
+        .subscribe({
+          next: res => {
+            this.isDeletingKhaiBaoLoi = false;
+            // xóa đúng bản ghi theo id (tránh lệch index nếu danh sách thay đổi trong lúc chờ API)
+            const currentIndex = this.listOfPhanTichSanPhamByPLCTTN.findIndex(p => p.id === id);
+            if (currentIndex !== -1) {
+              this.listOfPhanTichSanPhamByPLCTTN.splice(currentIndex, 1);
+            }
+            this.recalculateDonBaoHanh();
+            this.showSnackbar(res?.message ?? 'Xóa thành công', 'success');
+          },
+          error: err => {
+            this.isDeletingKhaiBaoLoi = false;
+            // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+            const message: string = err?.error?.message ?? `Xóa thất bại (HTTP ${err?.status as number})`;
+            this.showSnackbar(message, 'error');
+          },
         });
     } else {
       // nếu chưa có id (chưa lưu lần nào), chỉ bỏ khỏi UI
       this.listOfPhanTichSanPhamByPLCTTN.splice(index, 1);
       this.recalculateDonBaoHanh();
+      this.showSnackbar('Xóa thành công', 'success');
     }
   }
 

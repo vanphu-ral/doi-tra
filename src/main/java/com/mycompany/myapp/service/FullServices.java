@@ -440,12 +440,15 @@ public class FullServices {
     }
 
     // ☺ xoa thong tin khai bao loi
-    public void deleteItem(Long id) {
-        this.phanTichLoiRepository.deleteItem(id);
+    // trả về false nếu không tìm thấy bản ghi phân tích sản phẩm
+    public boolean deleteItem(Long id) {
         PhanTichSanPham phanTichSanPham = this.phanTichSanPhamRepository.findById(id).orElse(null);
-        if (phanTichSanPham != null) {
-            this.phanTichSanPhamRepository.deleteById(id);
+        if (phanTichSanPham == null) {
+            return false;
         }
+        this.phanTichLoiRepository.deleteItem(id);
+        this.phanTichSanPhamRepository.deleteById(id);
+        return true;
     }
 
     //☺ Lấy danh sách phân tích lỗi theo phân tích sản phẩm id

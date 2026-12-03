@@ -15,6 +15,7 @@ public interface DonBaoHanhResponse {
     String getTenKhachHang(); // ****
     Integer getSlDaPhanLoai();
     Integer getSlSanPham();
+    Integer getSlPhanTich(); // SL cần phân tích (Đổi mới + Sửa chữa)
     Integer getTienDo();
     String getDiaChi();
     String getMaKhachHang(); // ****

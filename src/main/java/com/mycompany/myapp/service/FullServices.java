@@ -2,6 +2,7 @@ package com.mycompany.myapp.service;
 
 import com.mycompany.myapp.domain.*;
 import com.mycompany.myapp.repository.*;
+import com.mycompany.myapp.security.SecurityUtils;
 import com.mycompany.myapp.service.dto.ChiTietXuatKhoDTO;
 import com.mycompany.myapp.service.dto.DateTimeSearchDTO;
 import com.mycompany.myapp.service.dto.DonBaoHanhSummaryDto;
@@ -10,8 +11,10 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.Month;
+import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -170,6 +173,45 @@ public class FullServices {
     //☺ Cập nhật trạng thái đơn bảo hành
     public void updateTrangThaiDonBaoHanh(DonBaoHanh request) {
         this.donBaoHanhRepository.save(request);
+    }
+
+    private static final List<String> TRANG_THAI_PHAN_TICH = List.of("Chờ phân tích", "Đang phân tích", "Hoàn thành phân tích");
+
+    /*
+     * Nhiều người cùng phân tích 1 đơn: mọi lượt lưu / xóa đều theo thứ tự khóa
+     *   1. phân loại (S, LOCK IN SHARE MODE)  2. đơn bảo hành (X, FOR UPDATE)
+     * nên các lượt của cùng 1 đơn chạy lần lượt, không deadlock, và câu đếm (đọc sau khi có khóa)
+     * luôn thấy dữ liệu người trước vừa lưu.
+     * Lưu ý: không được có câu SELECT thường nào trước bước khóa, vì MySQL (REPEATABLE READ)
+     * chốt snapshot ở câu đọc thường đầu tiên.
+     */
+
+    //☺ tính lại "Đã xử lý" + trạng thái của đơn (gọi khi đang giữ khóa đơn), trả về số đã xử lý
+    private int capNhatTienDoDon(Long donBaoHanhId, String trangThaiHienTai, Map<String, Object> ketQua) {
+        // flush để câu đếm (native SQL) thấy được dữ liệu vừa lưu / vừa xóa trong transaction này
+        this.phanTichLoiRepository.flush();
+        Integer daPhanTich = this.phanTichSanPhamRepository.countDaPhanTichCoLoi(donBaoHanhId);
+        int slDaPhanTich = daPhanTich != null ? daPhanTich : 0;
+        int slCanPhanTich =
+            this.phanLoaiChiTietTiepNhanRepository.sumSlPhanTichByDonBaoHanhIdsNative(List.of(donBaoHanhId))
+                .stream()
+                .mapToInt(row -> ((Number) row[1]).intValue())
+                .sum();
+
+        String trangThai = trangThaiHienTai;
+        if (TRANG_THAI_PHAN_TICH.contains(trangThaiHienTai)) {
+            if (slCanPhanTich > 0 && slDaPhanTich >= slCanPhanTich) {
+                trangThai = "Hoàn thành phân tích";
+            } else if (slDaPhanTich > 0 && !"Hoàn thành phân tích".equals(trangThaiHienTai)) {
+                // không hạ trạng thái đơn đã Hoàn thành: báo cáo tổng hợp chỉ lấy đơn "Hoàn thành phân tích",
+                // hạ xuống sẽ làm đơn biến mất khỏi báo cáo (nhất là đơn cũ bị thiếu lỗi khi khai báo lại)
+                trangThai = "Đang phân tích";
+            }
+        }
+        this.donBaoHanhRepository.capNhatTienDoPhanTich(donBaoHanhId, slDaPhanTich, trangThai);
+        ketQua.put("slDaPhanTichDon", slDaPhanTich);
+        ketQua.put("trangThai", trangThai);
+        return slDaPhanTich;
     }
 
     @Transactional
@@ -432,6 +474,163 @@ public class FullServices {
         return phanTichSanPhamList;
     }
 
+    //☺ tổng lỗi kỹ thuật / linh động theo đơn bảo hành (cho cột Tổng lỗi ở bảng ngoài)
+    public List<Map<String, Object>> tongLoiTheoDonBaoHanh() {
+        return this.phanTichLoiRepository.tongLoiTheoDonBaoHanhNative()
+            .stream()
+            .map(row -> {
+                Map<String, Object> item = new HashMap<>();
+                item.put("donBaoHanhId", ((Number) row[0]).longValue());
+                item.put("loiKyThuat", ((Number) row[1]).intValue());
+                item.put("loiLinhDong", ((Number) row[2]).intValue());
+                return item;
+            })
+            .collect(Collectors.toList());
+    }
+
+    //☺ cập nhật lại lỗi cho 1 sản phẩm đã lưu: thay toàn bộ lỗi cũ bằng đúng 1 lỗi mới chọn.
+    // Trả về map kết quả; có key "loi" nếu bị từ chối (không thay đổi gì)
+    public Map<String, Object> capNhatLoiSanPham(Long phanTichSanPhamId, Long loiId) {
+        Map<String, Object> ketQua = new HashMap<>();
+
+        // khóa theo cùng thứ tự với lưu / xóa (phân loại -> đơn), trước mọi câu đọc thường
+        Long phanLoaiId = this.phanTichSanPhamRepository.khoaPhanLoaiIdCuaPhanTich(phanTichSanPhamId);
+        if (phanLoaiId == null) {
+            ketQua.put("loi", "Không tìm thấy sản phẩm phân tích (có thể đã bị xóa)");
+            return ketQua;
+        }
+        List<Object[]> thongTin = this.phanLoaiChiTietTiepNhanRepository.khoaThongTinPhanLoai(phanLoaiId);
+        if (thongTin.isEmpty()) {
+            ketQua.put("loi", "Không tìm thấy sản phẩm tiếp nhận");
+            return ketQua;
+        }
+        Long donBaoHanhId = ((Number) thongTin.get(0)[0]).longValue();
+        int slNhan = thongTin.get(0)[1] != null ? ((Number) thongTin.get(0)[1]).intValue() : 0;
+        String trangThaiHienTai = this.donBaoHanhRepository.khoaVaLayTrangThai(donBaoHanhId);
+
+        Loi loi = this.loiRepository.findById(loiId).orElse(null);
+        if (loi == null || !TRANG_THAI_LOI_HOP_LE.contains(loi.getChiChu())) {
+            ketQua.put("loi", "Lỗi được chọn không hợp lệ");
+            return ketQua;
+        }
+        PhanTichSanPham phanTichSanPham = this.phanTichSanPhamRepository.findById(phanTichSanPhamId).orElseThrow();
+
+        // nếu sản phẩm này trước đó chưa được tính (lỗi = 0) thì sau khi cập nhật sẽ được tính thêm -> không được vượt SL nhận
+        boolean daDuocTinh =
+            "true".equals(phanTichSanPham.getTrangThai()) && tongLoiHopLe(new ArrayList<>(phanTichSanPham.getPhanTichLois())) > 0;
+        Integer daPhanTich = this.phanTichSanPhamRepository.countDaPhanTichCoLoiTheoPhanLoai(phanLoaiId);
+        int slDaPhanTichSanPham = daPhanTich != null ? daPhanTich : 0;
+        if (!daDuocTinh && slDaPhanTichSanPham >= slNhan) {
+            ketQua.put("loi", "Sản phẩm này đã phân tích đủ " + slNhan + "/" + slNhan + ", không thể tính thêm");
+            return ketQua;
+        }
+
+        this.phanTichLoiRepository.deleteItem(phanTichSanPhamId);
+        PhanTichLoi phanTichLoi = new PhanTichLoi();
+        phanTichLoi.setSoLuong(1);
+        phanTichLoi.setNgayPhanTich(ZonedDateTime.now());
+        phanTichLoi.setUsername(SecurityUtils.getCurrentUserLogin().orElse(null));
+        phanTichLoi.setGhiChu(loi.getNhomLoi() != null ? loi.getNhomLoi().getTenNhomLoi() : null);
+        phanTichLoi.setLoi(loi);
+        phanTichLoi.setPhanTichSanPham(phanTichSanPham);
+        this.phanTichLoiRepository.save(phanTichLoi);
+        phanTichSanPham.setTrangThai("true");
+        this.phanTichSanPhamRepository.save(phanTichSanPham);
+
+        capNhatTienDoDon(donBaoHanhId, trangThaiHienTai, ketQua);
+        ketQua.put("slDaPhanTichSanPham", this.phanTichSanPhamRepository.countDaPhanTichCoLoiTheoPhanLoai(phanLoaiId));
+        ketQua.put("chiChu", loi.getChiChu());
+        ketQua.put("tenLoi", loi.getTenLoi());
+        return ketQua;
+    }
+
+    private static final List<String> TRANG_THAI_LOI_HOP_LE = List.of("Lỗi kỹ thuật", "Lỗi linh động");
+
+    //☺ tiến độ + tổng lỗi từng dòng phân loại của 1 đơn (dialog Thông tin mã tiếp nhận)
+    public List<Map<String, Object>> tienDoTheoPhanLoaiCuaDon(Long donBaoHanhId) {
+        return this.phanTichLoiRepository.tienDoTheoPhanLoaiCuaDonNative(donBaoHanhId)
+            .stream()
+            .map(row -> {
+                Map<String, Object> item = new HashMap<>();
+                item.put("phanLoaiId", ((Number) row[0]).longValue());
+                item.put("slDaPhanTich", ((Number) row[1]).intValue());
+                item.put("loiKyThuat", ((Number) row[2]).intValue());
+                item.put("loiLinhDong", ((Number) row[3]).intValue());
+                return item;
+            })
+            .collect(Collectors.toList());
+    }
+
+    //☺ lỗi của mọi sản phẩm đã phân tích trong 1 dòng phân loại (dialog Phân tích chi tiết sản phẩm)
+    public List<Map<String, Object>> loiTheoPhanLoai(Long phanLoaiId) {
+        return this.phanTichLoiRepository.loiTheoPhanLoaiNative(phanLoaiId)
+            .stream()
+            .map(row -> {
+                Map<String, Object> item = new HashMap<>();
+                item.put("phanTichSanPhamId", ((Number) row[0]).longValue());
+                item.put("tenLoi", row[1]);
+                item.put("chiChu", row[2]);
+                item.put("soLuong", ((Number) row[3]).intValue());
+                return item;
+            })
+            .collect(Collectors.toList());
+    }
+
+    private boolean laLoiHopLe(PhanTichLoi phanTichLoi) {
+        return (
+            phanTichLoi != null &&
+            phanTichLoi.getLoi() != null &&
+            phanTichLoi.getLoi().getId() != null &&
+            phanTichLoi.getSoLuong() != null &&
+            phanTichLoi.getSoLuong() > 0
+        );
+    }
+
+    //☺ tổng số lượng lỗi hợp lệ (có mã lỗi và số lượng > 0)
+    public int tongLoiHopLe(List<PhanTichLoi> phanTichLois) {
+        if (phanTichLois == null) {
+            return 0;
+        }
+        return phanTichLois.stream().filter(this::laLoiHopLe).mapToInt(PhanTichLoi::getSoLuong).sum();
+    }
+
+    //☺ lưu sản phẩm phân tích và lỗi của nó trong cùng 1 transaction (không còn sản phẩm có lỗi = 0)
+    // Trả về map kết quả; có key "loi" nếu bị từ chối (không lưu gì)
+    public Map<String, Object> khaiBaoLoiSanPham(PhanTichSanPham phanTichSanPham, List<PhanTichLoi> phanTichLois) {
+        Map<String, Object> ketQua = new HashMap<>();
+        Long phanLoaiId = phanTichSanPham.getPhanLoaiChiTietTiepNhan().getId();
+
+        // 1 + 2. khóa theo thứ tự phân loại -> đơn
+        List<Object[]> thongTin = this.phanLoaiChiTietTiepNhanRepository.khoaThongTinPhanLoai(phanLoaiId);
+        if (thongTin.isEmpty()) {
+            ketQua.put("loi", "Không tìm thấy sản phẩm tiếp nhận");
+            return ketQua;
+        }
+        Long donBaoHanhId = ((Number) thongTin.get(0)[0]).longValue();
+        int slNhan = thongTin.get(0)[1] != null ? ((Number) thongTin.get(0)[1]).intValue() : 0;
+        String trangThaiHienTai = this.donBaoHanhRepository.khoaVaLayTrangThai(donBaoHanhId);
+
+        // chặn phân tích vượt SL nhận (2 người cùng phân tích chiếc cuối cùng)
+        Integer daPhanTich = this.phanTichSanPhamRepository.countDaPhanTichCoLoiTheoPhanLoai(phanLoaiId);
+        int slDaPhanTichSanPham = daPhanTich != null ? daPhanTich : 0;
+        if (slDaPhanTichSanPham >= slNhan) {
+            ketQua.put("loi", "Sản phẩm này đã phân tích đủ " + slNhan + "/" + slNhan + " (có thể người khác vừa lưu)");
+            return ketQua;
+        }
+
+        PhanTichSanPham saved = this.phanTichSanPhamRepository.save(phanTichSanPham);
+        for (PhanTichLoi phanTichLoi : phanTichLois) {
+            if (laLoiHopLe(phanTichLoi)) {
+                phanTichLoi.setPhanTichSanPham(saved);
+                this.phanTichLoiRepository.save(phanTichLoi);
+            }
+        }
+        capNhatTienDoDon(donBaoHanhId, trangThaiHienTai, ketQua);
+        ketQua.put("id", saved.getId());
+        ketQua.put("slDaPhanTichSanPham", slDaPhanTichSanPham + 1);
+        return ketQua;
+    }
+
     //☺ cập nhật thông tin khai báo lỗi
     public void updatePhanTichLoi(List<PhanTichLoi> phanTichLoiList) {
         for (PhanTichLoi phanTichLoi : phanTichLoiList) {
@@ -442,12 +641,20 @@ public class FullServices {
     // ☺ xoa thong tin khai bao loi
     // trả về false nếu không tìm thấy bản ghi phân tích sản phẩm
     public boolean deleteItem(Long id) {
-        PhanTichSanPham phanTichSanPham = this.phanTichSanPhamRepository.findById(id).orElse(null);
-        if (phanTichSanPham == null) {
+        // khóa theo cùng thứ tự với lúc lưu (phân loại -> đơn), trước mọi câu đọc thường
+        Long phanLoaiId = this.phanTichSanPhamRepository.khoaPhanLoaiIdCuaPhanTich(id);
+        if (phanLoaiId == null) {
             return false;
         }
+        List<Object[]> thongTin = this.phanLoaiChiTietTiepNhanRepository.khoaThongTinPhanLoai(phanLoaiId);
+        Long donBaoHanhId = thongTin.isEmpty() ? null : ((Number) thongTin.get(0)[0]).longValue();
+        String trangThaiHienTai = donBaoHanhId != null ? this.donBaoHanhRepository.khoaVaLayTrangThai(donBaoHanhId) : null;
+
         this.phanTichLoiRepository.deleteItem(id);
         this.phanTichSanPhamRepository.deleteById(id);
+        if (donBaoHanhId != null) {
+            capNhatTienDoDon(donBaoHanhId, trangThaiHienTai, new HashMap<>());
+        }
         return true;
     }
 

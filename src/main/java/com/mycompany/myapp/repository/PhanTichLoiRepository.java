@@ -29,6 +29,56 @@ public interface PhanTichLoiRepository extends JpaRepository<PhanTichLoi, Long> 
     @Query(value = "DELETE FROM phan_tich_loi WHERE phan_tich_san_pham_id IN (:ids)", nativeQuery = true)
     void deleteByPhanTichIds(@Param("ids") List<Long> ids);
 
+    // Tổng lỗi kỹ thuật / linh động theo đơn bảo hành, cùng bộ lọc với dialog Thông tin mã tiếp nhận
+    // (tình trạng Đổi mới / Sửa chữa, số lượng > 0) để số liệu các cấp khớp nhau
+    @Query(
+        value = "SELECT ct.don_bao_hanh_id AS donBaoHanhId, " +
+        "SUM(CASE WHEN lo.chi_chu = 'Lỗi kỹ thuật' THEN l.so_luong ELSE 0 END) AS loiKyThuat, " +
+        "SUM(CASE WHEN lo.chi_chu = 'Lỗi linh động' THEN l.so_luong ELSE 0 END) AS loiLinhDong " +
+        "FROM phan_tich_loi l " +
+        "JOIN loi lo ON lo.id = l.loi_id " +
+        "JOIN phan_tich_san_pham pt ON pt.id = l.phan_tich_san_pham_id " +
+        "JOIN phan_loai_chi_tiet_tiep_nhan pl ON pl.id = pt.phan_loai_chi_tiet_tiep_nhan_id " +
+        "JOIN chi_tiet_san_pham_tiep_nhan ct ON ct.id = pl.chi_tiet_san_pham_tiep_nhan_id " +
+        "JOIN don_bao_hanh d ON d.id = ct.don_bao_hanh_id " +
+        "WHERE l.so_luong > 0 AND pl.so_luong > 0 " +
+        "AND (pl.danh_sach_tinh_trang_id = 1 OR pl.danh_sach_tinh_trang_id = 2) " +
+        "AND d.trang_thai IN ('Chờ phân tích', 'Đang phân tích', 'Hoàn thành phân tích') " +
+        "GROUP BY ct.don_bao_hanh_id",
+        nativeQuery = true
+    )
+    List<Object[]> tongLoiTheoDonBaoHanhNative();
+
+    // Tiến độ + tổng lỗi từng dòng phân loại của 1 đơn trong 1 query (thay cho gọi api/phan-tich-loi từng sản phẩm).
+    // [phanLoaiId, slDaPhanTich (SP có lỗi KT/LĐ), loiKyThuat, loiLinhDong]; dòng chưa có lỗi nào sẽ không có trong kết quả
+    @Query(
+        value = "SELECT pl.id, " +
+        "COUNT(DISTINCT CASE WHEN pt.trang_thai = 'true' AND l.so_luong > 0 " +
+        "  AND lo.chi_chu IN ('Lỗi kỹ thuật', 'Lỗi linh động') THEN pt.id END), " +
+        "SUM(CASE WHEN lo.chi_chu = 'Lỗi kỹ thuật' AND l.so_luong > 0 THEN l.so_luong ELSE 0 END), " +
+        "SUM(CASE WHEN lo.chi_chu = 'Lỗi linh động' AND l.so_luong > 0 THEN l.so_luong ELSE 0 END) " +
+        "FROM phan_loai_chi_tiet_tiep_nhan pl " +
+        "JOIN chi_tiet_san_pham_tiep_nhan ct ON ct.id = pl.chi_tiet_san_pham_tiep_nhan_id " +
+        "JOIN phan_tich_san_pham pt ON pt.phan_loai_chi_tiet_tiep_nhan_id = pl.id " +
+        "JOIN phan_tich_loi l ON l.phan_tich_san_pham_id = pt.id " +
+        "JOIN loi lo ON lo.id = l.loi_id " +
+        "WHERE ct.don_bao_hanh_id = :donBaoHanhId " +
+        "GROUP BY pl.id",
+        nativeQuery = true
+    )
+    List<Object[]> tienDoTheoPhanLoaiCuaDonNative(@Param("donBaoHanhId") Long donBaoHanhId);
+
+    // Lỗi của mọi sản phẩm đã phân tích trong 1 dòng phân loại: [phanTichSanPhamId, tenLoi, chiChu, soLuong]
+    @Query(
+        value = "SELECT l.phan_tich_san_pham_id, lo.ten_loi, lo.chi_chu, l.so_luong " +
+        "FROM phan_tich_loi l " +
+        "JOIN loi lo ON lo.id = l.loi_id " +
+        "JOIN phan_tich_san_pham pt ON pt.id = l.phan_tich_san_pham_id " +
+        "WHERE pt.phan_loai_chi_tiet_tiep_nhan_id = :phanLoaiId AND l.so_luong > 0",
+        nativeQuery = true
+    )
+    List<Object[]> loiTheoPhanLoaiNative(@Param("phanLoaiId") Long phanLoaiId);
+
     @Query(
         value = "SELECT \n" +
         "\tptLoi.id as loiId,\n" +

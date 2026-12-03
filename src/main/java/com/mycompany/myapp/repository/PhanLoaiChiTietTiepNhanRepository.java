@@ -89,6 +89,16 @@ public interface PhanLoaiChiTietTiepNhanRepository extends JpaRepository<PhanLoa
     )
     List<Object[]> sumSlPhanTichByDonBaoHanhIdsNative(@Param("donIds") List<Long> donIds);
 
+    // [donBaoHanhId, soLuong] của 1 dòng phân loại, khóa chia sẻ (S) để giữ đúng thứ tự khóa khi lưu / xóa phân tích
+    @Query(
+        value = "SELECT ct.don_bao_hanh_id, pl.so_luong " +
+        "FROM phan_loai_chi_tiet_tiep_nhan pl " +
+        "JOIN chi_tiet_san_pham_tiep_nhan ct ON ct.id = pl.chi_tiet_san_pham_tiep_nhan_id " +
+        "WHERE pl.id = :phanLoaiId LOCK IN SHARE MODE",
+        nativeQuery = true
+    )
+    List<Object[]> khoaThongTinPhanLoai(@Param("phanLoaiId") Long phanLoaiId);
+
     @Query(
         "SELECT pl.id FROM PhanLoaiChiTietTiepNhan pl " + "JOIN pl.chiTietSanPhamTiepNhan ct " + "WHERE ct.donBaoHanh.id = :donBaoHanhId"
     )

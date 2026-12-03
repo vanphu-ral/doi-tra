@@ -542,6 +542,10 @@ export class DonBaoHanhComponent implements OnInit {
       for (let i = 0; i < this.donBaoHanhs.length; i++) {
         this.donBaoHanhs[i].tienDo = Number(this.donBaoHanhs[i].slDaPhanLoai / this.donBaoHanhs[i].slSanPham) * 100;
         this.donBaoHanhs[i].nguoiNhanEnabled = this.donBaoHanhs[i].tienDo === 100;
+        // tiến độ phân tích = Đã phân tích / SL cần phân tích (Đổi mới + Sửa chữa), cùng công thức với trang Phân tích sản phẩm
+        const slPhanTich = Number(this.donBaoHanhs[i].slPhanTich) || 0;
+        this.donBaoHanhs[i].tienDoPhanTich =
+          slPhanTich > 0 ? Math.round(((Number(this.donBaoHanhs[i].slDaPhanTich) || 0) / slPhanTich) * 10000) / 100 : 0;
       }
       if (!this.isGridReady || !this.donBaoHanhs.length) {
         return;
@@ -726,7 +730,8 @@ export class DonBaoHanhComponent implements OnInit {
 
       {
         id: 'slDaPhanTich',
-        name: 'Đã xử lý',
+        name: 'Đã phân tích',
+        toolTip: 'Số sản phẩm đã phân tích có ít nhất 1 lỗi (kỹ thuật / linh động)',
         field: 'slDaPhanTich',
         cssClass: 'wrap-text-cell number-cell',
         sortable: true,
@@ -753,15 +758,41 @@ export class DonBaoHanhComponent implements OnInit {
       {
         id: 'tienDo',
         name: 'Tiến độ phân loại',
+        toolTip: 'Số dòng sản phẩm đã phân loại / tổng số dòng sản phẩm của đơn',
         field: 'tienDo',
         sortable: true,
         filterable: true,
-        formatter: Formatters.progressBar,
+        // làm tròn 2 chữ số thập phân
+        formatter: (row, cell, value, columnDef, dataContext, grid) =>
+          Formatters.progressBar(
+            row,
+            cell,
+            typeof value === 'number' ? Math.round(value * 100) / 100 : value,
+            columnDef,
+            dataContext,
+            grid
+          ),
         minWidth: 100,
         maxWidth: 100,
         // alwaysRenderColumn: true,
         onCellChange: (e: SlickEventData, args: OnEventArgs) => console.log('tesssst: ', args),
         type: FieldType.string,
+        filter: {
+          placeholder: 'search',
+          model: Filters.compoundInputText,
+        },
+      },
+      {
+        id: 'tienDoPhanTich',
+        name: 'Tiến độ phân tích',
+        toolTip: 'Đã phân tích / SL cần phân tích (Đổi mới + Sửa chữa)',
+        field: 'tienDoPhanTich',
+        sortable: true,
+        filterable: true,
+        formatter: Formatters.progressBar,
+        minWidth: 100,
+        maxWidth: 100,
+        type: FieldType.number,
         filter: {
           placeholder: 'search',
           model: Filters.compoundInputText,
@@ -980,6 +1011,7 @@ export class DonBaoHanhComponent implements OnInit {
         { columnId: 'slTiepNhan' },
         { columnId: 'slDaPhanTich' },
         { columnId: 'tienDo' },
+        { columnId: 'tienDoPhanTich' },
         { columnId: 'ngaykhkb' },
         { columnId: 'ngayTraBienBan' },
         { columnId: 'nguoiTaoDon' },

@@ -51,6 +51,9 @@
                 <th scope="col" jhiSortBy="id" style="width: 3rem">
                   <span class="span-table-phantich">Tiến độ</span>
                 </th>
+                <th scope="col" style="width: 8rem">
+                  <span class="span-table-phantich">Tổng lỗi (KT + LĐ)</span>
+                </th>
                 <th scope="col" jhiSortBy="id" style="width: 7rem">
                   <span class="span-table-phantich">Ngày tiếp nhận</span>
                 </th>
@@ -110,6 +113,7 @@
                     id="donBaoHanh"
                   />{{ donBaoHanh.tienDo.toFixed(2) }}%
                 </td>
+                <td>{{ formatTongLoi(tongLoiDonBaoHanh.kyThuat, tongLoiDonBaoHanh.linhDong) }}</td>
                 <td>{{ donBaoHanh.ngayTiepNhan | date: 'YYYY-MM-dd hh:mm:ss ' }}</td>
                 <td>
                   <input
@@ -183,6 +187,9 @@
                   <th scope="col" jhiSortBy="id" class="header-table-custom" style="min-width: 5rem; max-width: 5rem; font-size: 14px">
                     <span class="span-table-phantich">Tiến độ (%)</span>
                   </th>
+                  <th scope="col" class="header-table-custom" style="min-width: 8rem; font-size: 14px">
+                    <span class="span-table-phantich">Tổng lỗi (KT + LĐ)</span>
+                  </th>
                   <!-- <th scope="col" jhiSortBy="id" class="header-table-custom">
                     <span class="span-table-phantich">Checked</span>
                     <input type="checkbox" class="ui-checkbox" [checked]="checkedAll" (change)="checkAll()" />
@@ -203,6 +210,7 @@
                   <td><input type="text" class="inp-ptich-sp" [value]="data.slDaPhanTich" disabled /></td>
                   <td><input type="text" class="inp-ptich-sp" [value]="data.slConLai" disabled /></td>
                   <td><input type="range" [value]="data.tienDo" id="{{ i }}" />{{ data.tienDo.toFixed(2) }}%</td>
+                  <td>{{ formatTongLoi(data.loiKyThuat, data.loiLinhDong) }}</td>
                   <!-- <td>
                     <input
                       type="checkbox"
@@ -285,8 +293,8 @@
                 <td>
                   <input
                     type="range"
-                    [(ngModel)]="listOfChiTietSanPhamPhanTich[indexOfPhanTichSanPham].tienDo"
-                    [ngModelOptions]="{ standalone: true }"
+                    [value]="listOfChiTietSanPhamPhanTich[indexOfPhanTichSanPham].tienDo"
+                    [style.background-color]="mauTienDo(listOfChiTietSanPhamPhanTich[indexOfPhanTichSanPham].tienDo)"
                     id="chiTietDonBaoHanh"
                   />{{ listOfChiTietSanPhamPhanTich[indexOfPhanTichSanPham].tienDo.toFixed(2) }}%
                 </td>
@@ -368,6 +376,13 @@
     </div>
     <div class="scrollable-middle">
       <h2 class="section-title">Chi tiết lỗi</h2>
+      <div class="alert alert-warning d-flex align-items-center justify-content-between py-2 mb-2" *ngIf="capNhatLoiRow">
+        <span>
+          Đang cập nhật lỗi cho STT <strong>{{ listOfPhanTichSanPhamByPLCTTN.indexOf(capNhatLoiRow) + 1 }}</strong>
+          <span *ngIf="capNhatLoiRow.lotNumber"> (LOT: {{ capNhatLoiRow.lotNumber }})</span>: chọn 1 lỗi bên dưới để thay cho lỗi hiện tại.
+        </span>
+        <button type="button" class="btn btn-sm btn-secondary" [disabled]="isCapNhatLoi" (click)="huyCapNhatLoi()">Hủy</button>
+      </div>
       <form class="form-loi">
         <div class="loi-ky-thuat">
           <div class="error-auto-grid-5col">
@@ -493,7 +508,7 @@
               </tr>
             </thead>
             <tbody>
-              <tr *ngFor="let data of listOfPhanTichSanPhamByPLCTTN; let i = index">
+              <tr *ngFor="let data of listOfPhanTichSanPhamByPLCTTN; let i = index" [class.table-warning]="capNhatLoiRow === data">
                 <td class="body-column">{{ i + 1 }}</td>
                 <td class="body-column">{{ data.tenSanPham }}</td>
                 <td class="body-column">{{ data.lotNumber }}</td>
@@ -508,6 +523,15 @@
                 <td class="body-column">{{ data.loiLinhDong }}</td>
                 <td class="body-column">
                   <div class="btn-table">
+                    <button
+                      type="button"
+                      class="btn btn-warning"
+                      title="Cập nhật lỗi cho sản phẩm này"
+                      [disabled]="!data.id || isCapNhatLoi"
+                      (click)="moCapNhatLoi(data)"
+                    >
+                      <fa-icon [icon]="faPen"></fa-icon>
+                    </button>
                     <button type="button" class="btn btn-danger" [disabled]="isDeletingKhaiBaoLoi" (click)="confirmDeleteKhaiBaoLoi(i)">
                       <fa-icon [icon]="faTrash"></fa-icon>
                     </button>

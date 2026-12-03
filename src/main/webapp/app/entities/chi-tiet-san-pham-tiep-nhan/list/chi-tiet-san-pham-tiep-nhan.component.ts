@@ -790,9 +790,10 @@ export class ChiTietSanPhamTiepNhanComponent implements OnInit {
       enablePagination: true,
       enableAutoSizeColumns: true,
       asyncEditorLoadDelay: 1000,
+      // gridOptions được tạo trước khi tải dữ liệu nên không dùng .length (= 0 -> phân trang "1 / Infinity")
       pagination: {
-        pageSizes: [30, 50, this.chiTietSanPhamTiepNhan.length],
-        pageSize: this.chiTietSanPhamTiepNhan.length,
+        pageSizes: [30, 50, 100, 500],
+        pageSize: 50,
       },
       presets: {
         columns: [
@@ -843,9 +844,10 @@ export class ChiTietSanPhamTiepNhanComponent implements OnInit {
       enableFiltering: true,
       rowHeight: 70,
       enablePagination: true,
+      // gridOptions được tạo trước khi tải dữ liệu nên không dùng .length (= 0 -> phân trang "1 / Infinity")
       pagination: {
-        pageSizes: [30, 50, this.chiTietSanPhamTiepNhanCTL.length],
-        pageSize: this.chiTietSanPhamTiepNhanCTL.length,
+        pageSizes: [30, 50, 100, 500],
+        pageSize: 50,
       },
 
       editable: true,

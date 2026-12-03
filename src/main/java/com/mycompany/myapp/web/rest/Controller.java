@@ -4,6 +4,7 @@ import com.mycompany.myapp.domain.*;
 import com.mycompany.myapp.service.FullServices;
 import com.mycompany.myapp.service.dto.ChiTietXuatKhoDTO;
 import com.mycompany.myapp.service.dto.DateTimeSearchDTO;
+import com.mycompany.myapp.service.dto.KhaiBaoLoiDTO;
 import com.mycompany.myapp.service.dto.MonthYearDTO;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -186,6 +187,24 @@ public class Controller {
         return donBaoHanhList;
     }
 
+    //☺ tổng lỗi kỹ thuật / linh động theo đơn bảo hành
+    @GetMapping("phan-tich-san-pham/tong-loi")
+    public List<Map<String, Object>> tongLoiTheoDonBaoHanh() {
+        return this.fullServices.tongLoiTheoDonBaoHanh();
+    }
+
+    //☺ tiến độ + tổng lỗi từng dòng sản phẩm của 1 đơn (1 request cho cả đơn)
+    @GetMapping("phan-tich-san-pham/don-bao-hanh/{id}/tien-do")
+    public List<Map<String, Object>> tienDoTheoPhanLoaiCuaDon(@PathVariable Long id) {
+        return this.fullServices.tienDoTheoPhanLoaiCuaDon(id);
+    }
+
+    //☺ lỗi của mọi sản phẩm đã phân tích trong 1 dòng phân loại (1 request cho cả dòng)
+    @GetMapping("phan-tich-san-pham/{id}/loi")
+    public List<Map<String, Object>> loiTheoPhanLoai(@PathVariable Long id) {
+        return this.fullServices.loiTheoPhanLoai(id);
+    }
+
     //☺ Lấy thông tin phân tích sản phẩm theo id PLCTTN
     @GetMapping("phan-tich-san-pham/{id}")
     public List<PhanTichSanPham> getByPhanLoaiChiTietTiepNhan(@PathVariable Long id) {
@@ -198,6 +217,50 @@ public class Controller {
     public List<PhanTichSanPham> updatePhanTichSanPham(@RequestBody List<PhanTichSanPham> phanTichSanPhamList) {
         List<PhanTichSanPham> phanTichSanPhamList1 = this.fullServices.updatePhanTichSanPham(phanTichSanPhamList);
         return phanTichSanPhamList1;
+    }
+
+    //☺ lưu 1 sản phẩm phân tích + danh sách lỗi cùng lúc; từ chối nếu tổng lỗi (KT + LĐ) = 0
+    @PostMapping("phan-tich-san-pham/khai-bao")
+    public ResponseEntity<Object> khaiBaoLoiSanPham(@RequestBody KhaiBaoLoiDTO request) {
+        Map<String, Object> body = new HashMap<>();
+        body.put("success", false);
+        PhanTichSanPham phanTichSanPham = request.getPhanTichSanPham();
+        if (
+            phanTichSanPham == null ||
+            phanTichSanPham.getPhanLoaiChiTietTiepNhan() == null ||
+            phanTichSanPham.getPhanLoaiChiTietTiepNhan().getId() == null
+        ) {
+            body.put("message", "Thiếu thông tin sản phẩm phân tích");
+            return ResponseEntity.badRequest().body(body);
+        }
+        if (this.fullServices.tongLoiHopLe(request.getPhanTichLois()) <= 0) {
+            body.put("message", "Sản phẩm chưa có lỗi kỹ thuật hoặc lỗi linh động, không thể lưu");
+            return ResponseEntity.badRequest().body(body);
+        }
+        Map<String, Object> ketQua = this.fullServices.khaiBaoLoiSanPham(phanTichSanPham, request.getPhanTichLois());
+        if (ketQua.containsKey("loi")) {
+            body.put("message", ketQua.get("loi"));
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(body);
+        }
+        return ResponseEntity.ok(ketQua);
+    }
+
+    //☺ cập nhật lại lỗi cho 1 sản phẩm đã lưu (thay lỗi cũ bằng đúng 1 lỗi mới), body: { "loiId": 12 }
+    @PutMapping("phan-tich-san-pham/{id}/loi")
+    public ResponseEntity<Object> capNhatLoiSanPham(@PathVariable Long id, @RequestBody Map<String, Long> request) {
+        Map<String, Object> body = new HashMap<>();
+        body.put("success", false);
+        Long loiId = request.get("loiId");
+        if (loiId == null) {
+            body.put("message", "Chưa chọn lỗi");
+            return ResponseEntity.badRequest().body(body);
+        }
+        Map<String, Object> ketQua = this.fullServices.capNhatLoiSanPham(id, loiId);
+        if (ketQua.containsKey("loi")) {
+            body.put("message", ketQua.get("loi"));
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(body);
+        }
+        return ResponseEntity.ok(ketQua);
     }
 
     //☺ cập nhật thông tin khai báo lỗi

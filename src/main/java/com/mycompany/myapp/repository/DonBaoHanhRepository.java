@@ -40,7 +40,11 @@ public interface DonBaoHanhRepository extends JpaRepository<DonBaoHanh, Long> {
         "\t(select count(chi_tiet_san_pham_tiep_nhan.tinh_trang_bao_hanh) \n" +
         "\t\tfrom baohanh2.chi_tiet_san_pham_tiep_nhan \n" +
         "\t\twhere tinh_trang_bao_hanh ='true'\n" +
-        "\t\tand don_bao_hanh_id = dbh.id )  as slDaPhanLoai\n" +
+        "\t\tand don_bao_hanh_id = dbh.id )  as slDaPhanLoai,\n" +
+        // SL cần phân tích = Đổi mới + Sửa chữa (cùng cách tính với trang Phân tích sản phẩm)
+        " (select coalesce(sum(pl.so_luong), 0) from baohanh2.phan_loai_chi_tiet_tiep_nhan pl" +
+        "   inner join baohanh2.chi_tiet_san_pham_tiep_nhan c2 on c2.id = pl.chi_tiet_san_pham_tiep_nhan_id" +
+        "   where c2.don_bao_hanh_id = dbh.id and pl.so_luong > 0 and pl.danh_sach_tinh_trang_id in (1, 2)) as slPhanTich\n" +
         "from `don_bao_hanh` as dbh \n" +
         "\tinner join baohanh2.chi_tiet_san_pham_tiep_nhan as chiTiet on chiTiet.don_bao_hanh_id = dbh.id\n" +
         "\tinner join baohanh2.khach_hang as khachHang on khachHang.id = dbh.khach_hang_id\n" +
@@ -95,6 +99,15 @@ public interface DonBaoHanhRepository extends JpaRepository<DonBaoHanh, Long> {
         nativeQuery = true
     )
     List<SanPhamResponse> ExportListChiTietDonBaoHanh(String startDate, String endDate);
+
+    // Khóa dòng đơn bảo hành (X) để các lượt lưu / xóa phân tích của cùng 1 đơn chạy lần lượt
+    @Query(value = "SELECT trang_thai FROM don_bao_hanh WHERE id = ?1 FOR UPDATE", nativeQuery = true)
+    String khoaVaLayTrangThai(Long id);
+
+    // Chỉ cập nhật 2 cột tiến độ, không ghi đè các cột khác của đơn
+    @Modifying
+    @Query(value = "UPDATE don_bao_hanh SET sl_da_phan_tich = ?2, trang_thai = ?3 WHERE id = ?1", nativeQuery = true)
+    void capNhatTienDoPhanTich(Long id, Integer slDaPhanTich, String trangThai);
 
     @Query(value = "SELECT max(don_bao_hanh_id) FROM `don_bao_hanh` ;", nativeQuery = true)
     public Integer selectMaxId();

@@ -26,201 +26,112 @@
 <div class="table-responsive popup-background full-overlay" role="dialog" *ngIf="popupPTMTN === true">
   <div class="popup-container full-container">
     <div class="popup-header">
-      <h2>Thông tin mã tiếp nhận</h2>
-      <hr />
-      <span class="close-btn" (click)="closePopupPTMTN()">&times;</span>
+      <div class="sp-header-info">
+        <h2 class="dialog-title">Thông tin mã tiếp nhận</h2>
+        <div class="sp-meta">
+          <span class="sp-meta-item"><span class="sp-meta-label">Mã TN</span>{{ donBaoHanh.maTiepNhan }}</span>
+          <span class="sp-meta-item"><span class="sp-meta-label">Khách hàng</span>{{ donBaoHanh.khachHang?.tenKhachHang }}</span>
+          <span class="sp-meta-item"
+            ><span class="sp-meta-label">Ngày tiếp nhận</span>{{ donBaoHanh.ngayTiepNhan | date: 'YYYY-MM-dd hh:mm:ss' }}</span
+          >
+          <span class="sp-badge-trang-thai" [ngStyle]="getStyle(donBaoHanh.trangThai)">{{ donBaoHanh.trangThai }}</span>
+        </div>
+      </div>
+      <button type="button" class="close-btn-circle" title="Đóng" aria-label="Đóng" (click)="closePopupPTMTN()">&times;</button>
     </div>
     <div class="popup-content full-body">
-      <form>
-        <div class="fixed-header-table">
-          <table class="table table-striped" aria-describedby="page-heading">
-            <thead style="background-color: #006699">
-              <tr jhiSort [(predicate)]="predicate" [(ascending)]="ascending">
-                <th scope="col" jhiSortBy="id" style="width: 3rem">
-                  <span class="span-table-phantich">Mã tiếp nhận</span>
-                </th>
-                <th scope="col" jhiSortBy="id" style="width: 20rem">
-                  <span class="span-table-phantich">Khách hàng</span>
-                </th>
-                <th scope="col" jhiSortBy="id" style="width: 5rem">
-                  <span class="span-table-phantich">Số lượng phân tích</span>
-                </th>
-                <th scope="col" jhiSortBy="id" style="width: 5rem">
-                  <span class="span-table-phantich">Đã phân tích</span>
-                </th>
-                <th scope="col" jhiSortBy="id" style="width: 3rem">
-                  <span class="span-table-phantich">Tiến độ</span>
-                </th>
-                <th scope="col" style="width: 8rem">
-                  <span class="span-table-phantich">Tổng lỗi (KT + LĐ)</span>
-                </th>
-                <th scope="col" jhiSortBy="id" style="width: 7rem">
-                  <span class="span-table-phantich">Ngày tiếp nhận</span>
-                </th>
-                <th scope="col" jhiSortBy="id" style="width: 8rem">
-                  <span class="span-table-phantich">Trạng thái</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>
-                  <!-- <input
-                    type="text"
-                    class="inp-ptich-sp"
-                    style="background-color: #f2f2f2; width: 9rem; border: none"
-                    value="{{ donBaoHanh.maTiepNhan }}"
-                    disabled
-                  /> -->
-                  {{ donBaoHanh.maTiepNhan }}
-                </td>
-                <td>
-                  <!-- <input
-                    type="text"
-                    class="inp-ptich-sp"
-                    style="background-color: #f2f2f2; width: 20rem; border: none"
-                    value="{{ donBaoHanh.khachHang?.tenKhachHang }}"
-                    disabled
-                  /> -->
-                  {{ donBaoHanh.khachHang?.tenKhachHang }}
-                </td>
-                <td>
-                  <!-- <input
-                    type="text"
-                    class="inp-ptich-sp"
-                    style="background-color: #f2f2f2; border: none"
-                    value="{{ donBaoHanh.slCanPhanTich }}"
-                    disabled
-                  /> -->
-                  {{ donBaoHanh.slCanPhanTich }}
-                </td>
-                <td>
-                  <!-- <input
-                    type="text"
-                    class="inp-ptich-sp"
-                    style="background-color: #f2f2f2; border: none"
-                    value="{{ donBaoHanh.slDaPhanTich }}"
-                    disabled
-                  /> -->
-                  {{ donBaoHanh.slDaPhanTich }}
-                </td>
-                <td>
-                  <input
-                    type="range"
-                    class="inp-ptich-sp"
-                    style="background-color: #f2f2f2; border: none"
-                    value="{{ donBaoHanh.tienDo.toFixed(2) }}"
-                    id="donBaoHanh"
-                  />{{ donBaoHanh.tienDo.toFixed(2) }}%
-                </td>
-                <td>{{ formatTongLoi(tongLoiDonBaoHanh.kyThuat, tongLoiDonBaoHanh.linhDong) }}</td>
-                <td>{{ donBaoHanh.ngayTiepNhan | date: 'YYYY-MM-dd hh:mm:ss ' }}</td>
-                <td>
-                  <input
-                    type="text"
-                    class="inp-ptich-sp"
-                    [ngStyle]="getStyle(donBaoHanh.trangThai)"
-                    [(ngModel)]="donBaoHanh.trangThai"
-                    [ngModelOptions]="{ standalone: true }"
-                    disabled
-                  />
-                </td>
-              </tr>
-            </tbody>
-          </table>
+      <div class="sp-stats sp-stats-4">
+        <div class="sp-stat sp-stat-blue">
+          <div class="sp-stat-label">Số lượng phân tích</div>
+          <div class="sp-stat-value">{{ donBaoHanh.slCanPhanTich }}</div>
         </div>
-      </form>
-      <!-- <br />
-      <br /> -->
+        <div class="sp-stat sp-stat-green">
+          <div class="sp-stat-label">Đã phân tích</div>
+          <div class="sp-stat-value">{{ donBaoHanh.slDaPhanTich }}</div>
+        </div>
+        <div
+          class="sp-stat sp-stat-red"
+          title="Lỗi kỹ thuật: {{ tongLoiDonBaoHanh.kyThuat }} | Lỗi linh động: {{ tongLoiDonBaoHanh.linhDong }}"
+        >
+          <div class="sp-stat-label">Tổng lỗi (KT + LĐ)</div>
+          <div class="sp-stat-value">
+            {{ tongLoiDonBaoHanh.kyThuat + tongLoiDonBaoHanh.linhDong }}
+            <small class="sp-stat-sub">({{ tongLoiDonBaoHanh.kyThuat }} + {{ tongLoiDonBaoHanh.linhDong }})</small>
+          </div>
+        </div>
+        <div class="sp-stat sp-stat-gray sp-stat-progress">
+          <div class="sp-stat-label">Tiến độ</div>
+          <div class="sp-stat-value">{{ donBaoHanh.tienDo.toFixed(2) }}%</div>
+          <div class="sp-progress">
+            <div class="sp-progress-bar" [style.width.%]="donBaoHanh.tienDo" [style.background-color]="mauTienDo(donBaoHanh.tienDo)"></div>
+          </div>
+        </div>
+      </div>
+
       <form>
         <div class="info-card">
-          <h2>Thông tin sản phẩm mã tiếp nhận</h2>
-          <div class="fixed-header-table">
-            <div class="table-toolbar">
-              <div class="search-group">
-                <label for="searchKey">Tìm kiếm sản phẩm:</label>
-                <input
-                  type="text"
-                  placeholder="Tìm kiếm"
-                  class="form-control"
-                  list="PTSP_ten_san_pham"
-                  [(ngModel)]="tenSanPham"
-                  [ngModelOptions]="{ standalone: true }"
-                  (input)="timKiemPhanTichSanPham()"
-                  (change)="timKiemPhanTichSanPham()"
-                />
-                <datalist id="PTSP_ten_san_pham">
-                  <option *ngFor="let item of danhSachSanPhams">{{ item.name }}</option>
-                </datalist>
-              </div>
-              <!-- <div class="checkbox-group">
-                <label class="label_checkAll">
-                  <input type="checkbox" class="ui-checkbox" [checked]="checkedAll" (change)="checkAll()" />
-                  <span> Chọn tất cả </span>
-                </label>
-              </div> -->
+          <div class="info-card-header">
+            <h3 class="section-title mb-0">Sản phẩm trong mã tiếp nhận</h3>
+            <div class="search-group">
+              <input
+                type="text"
+                placeholder="Tìm kiếm sản phẩm..."
+                class="form-control form-control-sm"
+                list="PTSP_ten_san_pham"
+                [(ngModel)]="tenSanPham"
+                [ngModelOptions]="{ standalone: true }"
+                (input)="timKiemPhanTichSanPham()"
+                (change)="timKiemPhanTichSanPham()"
+              />
+              <datalist id="PTSP_ten_san_pham">
+                <option *ngFor="let item of danhSachSanPhams">{{ item.name }}</option>
+              </datalist>
             </div>
-            <table class="table tablel-striped" aria-describedby="page-heading">
-              <thead style="background-color: #006699">
-                <tr jhiSort [(predicate)]="predicate" [(ascending)]="ascending">
-                  <th scope="col" jhiSortBy="id" class="header-table-custom" style="width: 3rem">
-                    <span class="span-table-phantich">Option</span>
-                  </th>
-                  <th scope="col" jhiSortBy="id" style="min-width: 4rem; max-width: 4rem; font-size: 14px">
-                    <span class="span-table-phantich">STT</span>
-                  </th>
-                  <th scope="col" jhiSortBy="id" style="min-width: 18rem; font-size: 14px">
-                    <span class="span-table-phantich">Tên sản phẩm</span>
-                  </th>
-                  <th scope="col" jhiSortBy="id" class="header-table-custom" style="min-width: 8rem; font-size: 14px">
-                    <span class="span-table-phantich">Tình trạng</span>
-                  </th>
-                  <th scope="col" jhiSortBy="id" class="header-table-custom" style="min-width: 5rem; font-size: 14px">
-                    <span class="span-table-phantich">SL nhận</span>
-                  </th>
-                  <th scope="col" jhiSortBy="id" class="header-table-custom" style="min-width: 5rem; font-size: 14px">
-                    <span class="span-table-phantich">SL đã phân tích</span>
-                  </th>
-                  <th scope="col" jhiSortBy="id" class="header-table-custom" style="min-width: 5rem; font-size: 14px">
-                    <span class="span-table-phantich">SL còn lại</span>
-                  </th>
-                  <th scope="col" jhiSortBy="id" class="header-table-custom" style="min-width: 5rem; max-width: 5rem; font-size: 14px">
-                    <span class="span-table-phantich">Tiến độ (%)</span>
-                  </th>
-                  <th scope="col" class="header-table-custom" style="min-width: 8rem; font-size: 14px">
-                    <span class="span-table-phantich">Tổng lỗi (KT + LĐ)</span>
-                  </th>
-                  <!-- <th scope="col" jhiSortBy="id" class="header-table-custom">
-                    <span class="span-table-phantich">Checked</span>
-                    <input type="checkbox" class="ui-checkbox" [checked]="checkedAll" (change)="checkAll()" />
-                  </th> -->
+          </div>
+          <div class="fixed-header-table">
+            <table class="table bang-nhe" aria-describedby="page-heading">
+              <thead>
+                <tr>
+                  <th scope="col" class="text-center" style="width: 5rem">Option</th>
+                  <th scope="col" style="width: 3.5rem">STT</th>
+                  <th scope="col" style="min-width: 18rem">Tên sản phẩm</th>
+                  <th scope="col" style="min-width: 7rem">Tình trạng</th>
+                  <th scope="col" class="text-end" style="min-width: 5rem">SL nhận</th>
+                  <th scope="col" class="text-end" style="min-width: 6rem">SL đã phân tích</th>
+                  <th scope="col" class="text-end" style="min-width: 5rem">SL còn lại</th>
+                  <th scope="col" style="min-width: 9rem">Tiến độ</th>
+                  <th scope="col" style="min-width: 8rem">Tổng lỗi (KT + LĐ)</th>
                 </tr>
               </thead>
               <tbody>
                 <tr *ngFor="let data of listOfChiTietSanPhamPhanTich; let i = index">
-                  <td>
-                    <button class="btn btn-success" (click)="openPopupChiTietLoi(data.id, i)">
+                  <td class="text-center">
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-primary btn-icon"
+                      title="Phân tích chi tiết sản phẩm"
+                      (click)="openPopupChiTietLoi(data.id, i)"
+                    >
                       <fa-icon icon="pencil"></fa-icon>
                     </button>
                   </td>
-                  <td><input type="text" class="inp-ptich-sp" value="{{ i + 1 }}" disabled /></td>
-                  <td><input type="text" class="inp-ptich-sp" value="{{ data.tenSanPham }}" style="width: 25rem" disabled /></td>
-                  <td><input type="text" class="inp-ptich-sp" value="{{ data.tinhTrang }}" disabled /></td>
-                  <td><input type="text" class="inp-ptich-sp" [value]="data.slTiepNhan" disabled /></td>
-                  <td><input type="text" class="inp-ptich-sp" [value]="data.slDaPhanTich" disabled /></td>
-                  <td><input type="text" class="inp-ptich-sp" [value]="data.slConLai" disabled /></td>
-                  <td><input type="range" [value]="data.tienDo" id="{{ i }}" />{{ data.tienDo.toFixed(2) }}%</td>
+                  <td class="text-muted">{{ i + 1 }}</td>
+                  <td>{{ data.tenSanPham }}</td>
+                  <td>
+                    <span class="sp-badge-tinh-trang">{{ data.tinhTrang }}</span>
+                  </td>
+                  <td class="text-end">{{ data.slTiepNhan }}</td>
+                  <td class="text-end">{{ data.slDaPhanTich }}</td>
+                  <td class="text-end">{{ data.slConLai }}</td>
+                  <td>
+                    <div class="tien-do-cell">
+                      <div class="sp-progress">
+                        <div class="sp-progress-bar" [style.width.%]="data.tienDo" [style.background-color]="mauTienDo(data.tienDo)"></div>
+                      </div>
+                      <span>{{ data.tienDo.toFixed(0) }}%</span>
+                    </div>
+                  </td>
                   <td>{{ formatTongLoi(data.loiKyThuat, data.loiLinhDong) }}</td>
-                  <!-- <td>
-                    <input
-                      type="checkbox"
-                      class="ui-checkbox"
-                      [(ngModel)]="data.check"
-                      (click)="checkItem(i)"
-                      [ngModelOptions]="{ standalone: true }"
-                      [disabled]="data.check"
-                    />
-                  </td> -->
                 </tr>
               </tbody>
             </table>
@@ -235,87 +146,83 @@
   <div class="popup-container nested-container fixed-layout">
     <div class="fixed-top">
       <div class="popup-header">
-        <h2 class="dialog-title">Phân tích chi tiết sản phẩm</h2>
-        <hr />
-        <span class="close-btn" (click)="closePopup()">&times;</span>
+        <div class="sp-header-info">
+          <h2 class="dialog-title">Phân tích chi tiết sản phẩm</h2>
+          <div class="sp-meta">
+            <span class="sp-meta-item"
+              ><span class="sp-meta-label">Mã TN</span>{{ listOfChiTietSanPhamPhanTich[indexOfPhanTichSanPham].maTiepNhan }}</span
+            >
+            <span class="sp-meta-item"><span class="sp-meta-label">Khách hàng</span>{{ donBaoHanh.khachHang?.tenKhachHang }}</span>
+            <span class="sp-meta-item"
+              ><span class="sp-meta-label">Sản phẩm</span
+              ><strong>{{ listOfChiTietSanPhamPhanTich[indexOfPhanTichSanPham].sanPham?.sapCode }}</strong
+              >&nbsp;–&nbsp;{{ listOfChiTietSanPhamPhanTich[indexOfPhanTichSanPham].tenSanPham }}</span
+            >
+            <span class="sp-badge-tinh-trang">{{ listOfChiTietSanPhamPhanTich[indexOfPhanTichSanPham].tinhTrang }}</span>
+          </div>
+        </div>
+        <button type="button" class="close-btn-circle" title="Đóng" aria-label="Đóng" (click)="closePopup()">&times;</button>
       </div>
       <div class="popup-content header-content">
-        <form>
-          <table class="table table-striped table-phan-tich-loi" aria-describedby="page-heading">
-            <thead style="background-color: #006699">
-              <tr jhiSort [(predicate)]="predicate" [(ascending)]="ascending">
-                <th scope="col" jhiSortBy="id" style="width: 6em">
-                  <span class="span-table-phantich">Mã tiếp nhận</span>
-                </th>
-                <th scope="col" jhiSortBy="id" style="width: 30em">
-                  <span class="span-table-phantich">Tên khách hàng</span>
-                </th>
-                <th scope="col" jhiSortBy="id" style="width: 6em">
-                  <span class="span-table-phantich">Mã sản phẩm</span>
-                </th>
-                <th scope="col" jhiSortBy="id" style="width: 30em">
-                  <span class="span-table-phantich">Tên sản phẩm</span>
-                </th>
-                <th scope="col" jhiSortBy="id" style="width: 10em">
-                  <span class="span-table-phantich">Tình trạng</span>
-                </th>
-                <th scope="col" jhiSortBy="id" style="width: 6em">
-                  <span class="span-table-phantich">SL nhận</span>
-                </th>
-                <th scope="col" jhiSortBy="id" style="width: 6em">
-                  <span class="span-table-phantich">SL đã phân tích</span>
-                </th>
-                <th scope="col" jhiSortBy="id" style="width: 6em">
-                  <span class="span-table-phantich">SL còn lại</span>
-                </th>
-                <th scope="col" style="width: 8em">
-                  <span class="span-table-phantich">Tổng lỗi (KT + LĐ)</span>
-                </th>
-                <th scope="col" jhiSortBy="id" style="width: 6em">
-                  <span class="span-table-phantich">Tiến độ (%)</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>{{ listOfChiTietSanPhamPhanTich[indexOfPhanTichSanPham].maTiepNhan }}</td>
-                <td>{{ donBaoHanh.khachHang?.tenKhachHang }}</td>
-                <td>{{ listOfChiTietSanPhamPhanTich[indexOfPhanTichSanPham].sanPham?.sapCode }}</td>
-                <td>{{ listOfChiTietSanPhamPhanTich[indexOfPhanTichSanPham].tenSanPham }}</td>
-                <td>{{ listOfChiTietSanPhamPhanTich[indexOfPhanTichSanPham].tinhTrang }}</td>
-                <td>{{ listOfChiTietSanPhamPhanTich[indexOfPhanTichSanPham].slTiepNhan }}</td>
-                <td>{{ listOfChiTietSanPhamPhanTich[indexOfPhanTichSanPham].slDaPhanTich }}</td>
-                <td>{{ listOfChiTietSanPhamPhanTich[indexOfPhanTichSanPham].slConLai }}</td>
-                <td title="Lỗi kỹ thuật: {{ tongLoiChiTietSP.kyThuat }} | Lỗi linh động: {{ tongLoiChiTietSP.linhDong }}">
-                  <strong>{{ tongLoiChiTietSP.tong }}</strong>
-                  <small class="text-muted"> ({{ tongLoiChiTietSP.kyThuat }} + {{ tongLoiChiTietSP.linhDong }})</small>
-                </td>
-                <td>
-                  <input
-                    type="range"
-                    [value]="listOfChiTietSanPhamPhanTich[indexOfPhanTichSanPham].tienDo"
-                    [style.background-color]="mauTienDo(listOfChiTietSanPhamPhanTich[indexOfPhanTichSanPham].tienDo)"
-                    id="chiTietDonBaoHanh"
-                  />{{ listOfChiTietSanPhamPhanTich[indexOfPhanTichSanPham].tienDo.toFixed(2) }}%
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </form>
+        <div class="sp-stats">
+          <div class="sp-stat sp-stat-blue">
+            <div class="sp-stat-label">SL nhận</div>
+            <div class="sp-stat-value">{{ listOfChiTietSanPhamPhanTich[indexOfPhanTichSanPham].slTiepNhan }}</div>
+          </div>
+          <div class="sp-stat sp-stat-green">
+            <div class="sp-stat-label">SL đã phân tích</div>
+            <div class="sp-stat-value">{{ listOfChiTietSanPhamPhanTich[indexOfPhanTichSanPham].slDaPhanTich }}</div>
+          </div>
+          <div class="sp-stat sp-stat-orange">
+            <div class="sp-stat-label">SL còn lại</div>
+            <div class="sp-stat-value">{{ listOfChiTietSanPhamPhanTich[indexOfPhanTichSanPham].slConLai }}</div>
+          </div>
+          <div
+            class="sp-stat sp-stat-red"
+            title="Lỗi kỹ thuật: {{ tongLoiChiTietSP.kyThuat }} | Lỗi linh động: {{ tongLoiChiTietSP.linhDong }}"
+          >
+            <div class="sp-stat-label">Tổng lỗi (KT + LĐ)</div>
+            <div class="sp-stat-value">
+              {{ tongLoiChiTietSP.tong }}
+              <small class="sp-stat-sub">({{ tongLoiChiTietSP.kyThuat }} + {{ tongLoiChiTietSP.linhDong }})</small>
+            </div>
+          </div>
+          <div class="sp-stat sp-stat-gray sp-stat-progress">
+            <div class="sp-stat-label">Tiến độ</div>
+            <div class="sp-stat-value">{{ listOfChiTietSanPhamPhanTich[indexOfPhanTichSanPham].tienDo.toFixed(2) }}%</div>
+            <div class="sp-progress">
+              <div
+                class="sp-progress-bar"
+                [style.width.%]="listOfChiTietSanPhamPhanTich[indexOfPhanTichSanPham].tienDo"
+                [style.background-color]="mauTienDo(listOfChiTietSanPhamPhanTich[indexOfPhanTichSanPham].tienDo)"
+              ></div>
+            </div>
+          </div>
+        </div>
 
         <div class="group-btn-scan">
           <div class="group-scan">
             <div class="group-scan-child">
               <div class="group-btn-lot">
                 <div class="container-serial">
-                  <button class="btn btn-info btn-scan" (click)="openScanLotDialog()" style="height: 2.6rem; color: #fff">
+                  <button type="button" class="btn btn-outline-secondary btn-thao-tac" (click)="openScanLotDialog()">
                     Thông tin sản phẩm
                   </button>
 
-                  <button class="btn btn-primary btn-scan" style="height: 2.6rem; color: #fff" (click)="setScanMode('lot')">
+                  <button
+                    type="button"
+                    class="btn btn-outline-primary btn-thao-tac"
+                    [class.active]="scanMode === 'lot'"
+                    (click)="setScanMode('lot')"
+                  >
                     Scan LOT
                   </button>
-                  <button class="btn btn-primary btn-scan" style="height: 2.6rem; color: #fff" (click)="setScanMode('serial')">
+                  <button
+                    type="button"
+                    class="btn btn-outline-primary btn-thao-tac"
+                    [class.active]="scanMode === 'serial'"
+                    (click)="setScanMode('serial')"
+                  >
                     Scan Serial
                   </button>
 
@@ -374,174 +281,228 @@
         </div>
       </div>
     </div>
-    <div class="scrollable-middle">
-      <h2 class="section-title">Chi tiết lỗi</h2>
-      <div class="alert alert-warning d-flex align-items-center justify-content-between py-2 mb-2" *ngIf="capNhatLoiRow">
-        <span>
-          Đang cập nhật lỗi cho STT <strong>{{ listOfPhanTichSanPhamByPLCTTN.indexOf(capNhatLoiRow) + 1 }}</strong>
-          <span *ngIf="capNhatLoiRow.lotNumber"> (LOT: {{ capNhatLoiRow.lotNumber }})</span>: chọn 1 lỗi bên dưới để thay cho lỗi hiện tại.
-        </span>
-        <button type="button" class="btn btn-sm btn-secondary" [disabled]="isCapNhatLoi" (click)="huyCapNhatLoi()">Hủy</button>
-      </div>
-      <form class="form-loi">
-        <div class="loi-ky-thuat">
-          <div class="error-auto-grid-5col">
+    <!-- chia 2 bên: trái = Chi tiết lỗi, phải = Chi tiết thông tin sản phẩm -->
+    <div class="khu-vuc-phan-tich" #khuVucPhanTich [style.--rong-vung-loi]="doRongVungLoi" [class.dang-keo]="dangKeoVungLoi">
+      <div class="scrollable-middle">
+        <div class="tieu-de-loi">
+          <h2 class="section-title mb-0">Chi tiết lỗi</h2>
+          <input
+            type="search"
+            class="form-control form-control-sm o-loc-loi"
+            placeholder="Lọc lỗi..."
+            [(ngModel)]="tuKhoaLoi"
+            [ngModelOptions]="{ standalone: true }"
+          />
+        </div>
+        <div class="alert alert-warning d-flex align-items-center justify-content-between py-1 px-2 mb-2" *ngIf="capNhatLoiRow">
+          <span>
+            Đang cập nhật lỗi cho dòng <strong>{{ listOfPhanTichSanPhamByPLCTTN.indexOf(capNhatLoiRow) + 1 }}</strong>
+            <span *ngIf="capNhatLoiRow.lotNumber"> (LOT: {{ capNhatLoiRow.lotNumber }})</span>: chọn 1 lỗi bên dưới để thay cho lỗi hiện
+            tại.
+          </span>
+          <button type="button" class="btn btn-sm btn-secondary" [disabled]="isCapNhatLoi" (click)="huyCapNhatLoi()">Hủy</button>
+        </div>
+        <form class="form-loi">
+          <div class="error-grid-loi">
             <ng-container *ngFor="let data of sortedErrorList; let i = index; trackBy: trackByError">
-              <div *ngIf="isTenLoiHienThi(data.loi.tenLoi)" class="error-item-auto">
-                <button class="btn-error-compact" (click)="catchEventKhaiBaoLoiSorted(data, $event)" type="button">
-                  {{ data.loi.tenLoi }}
-                </button>
-              </div>
+              <button
+                *ngIf="isTenLoiHienThi(data.loi.tenLoi) && khopTuKhoaLoi(data.loi.tenLoi)"
+                class="btn-error-compact"
+                [title]="data.loi.tenLoi"
+                (click)="catchEventKhaiBaoLoiSorted(data, $event)"
+                type="button"
+              >
+                <span class="ten-loi">{{ data.loi.tenLoi }}</span>
+              </button>
             </ng-container>
           </div>
-        </div>
-      </form>
-    </div>
-
-    <!-- --------------------------------------------- Table chi tiết phân tích sản phẩm--------------------------------------------------- -->
-    <div class="fixed-bottom" [class.chi-tiet-sp-fullscreen]="isFullScreenChiTietSP">
-      <div class="chi-tiet-sp-title-row">
-        <h2 class="section-title">Chi tiết thông tin sản phẩm</h2>
-        <button
-          type="button"
-          class="btn btn-sm btn-outline-secondary btn-toggle-fullscreen"
-          [title]="isFullScreenChiTietSP ? 'Thu nhỏ (Esc)' : 'Mở rộng toàn màn hình'"
-          (click)="toggleFullScreenChiTietSP()"
-        >
-          <fa-icon [icon]="isFullScreenChiTietSP ? faCompress : faExpand"></fa-icon>
-        </button>
+        </form>
       </div>
-      <form action="" class="chi-tiet-sp-form">
-        <div class="fixed-header-table">
-          <table class="table table-striped">
-            <thead style="background-color: #006699">
-              <tr>
-                <th scope="col">
-                  <span class="span-table-phantich">STT</span>
-                </th>
-                <th scope="col" style="width: 27em">
-                  <span class="span-table-phantich">Tên sản phẩm</span>
-                  <input
-                    type="text"
-                    placeholder="Tìm kiếm"
-                    class="form-control"
-                    list="ten_san_pham"
-                    [(ngModel)]="searchKey"
-                    [ngModelOptions]="{ standalone: true }"
-                  />
-                </th>
-                <th scope="col">
-                  <span class="span-table-phantich">LOT</span>
-                  <input
-                    type="text"
-                    placeholder="Tìm kiếm"
-                    class="form-control"
-                    [(ngModel)]="searchKey"
-                    [ngModelOptions]="{ standalone: true }"
-                  />
-                </th>
-                <th scope="col">
-                  <span class="span-table-phantich">Serial</span>
-                  <input
-                    type="text"
-                    placeholder="Tìm kiếm"
-                    class="form-control"
-                    [(ngModel)]="searchKey"
-                    [ngModelOptions]="{ standalone: true }"
-                  />
-                </th>
-                <th scope="col" style="width: 10em">
-                  <span class="span-table-phantich">Năm sản xuất</span>
-                  <input
-                    type="text"
-                    placeholder="Tìm kiếm"
-                    class="form-control"
-                    [(ngModel)]="searchKey"
-                    [ngModelOptions]="{ standalone: true }"
-                  />
-                </th>
-                <th scope="col">
-                  <span class="span-table-phantich">Tổng lỗi</span>
-                </th>
-                <th scope="col" style="width: 13em">
-                  <span class="span-table-phantich">Nhân viên phân tích</span>
-                  <input
-                    type="text"
-                    placeholder="Tìm kiếm"
-                    class="form-control"
-                    [(ngModel)]="searchKey"
-                    [ngModelOptions]="{ standalone: true }"
-                  />
-                </th>
-                <th scope="col" style="width: 9em">
-                  <span class="span-table-phantich">Ngày kiểm tra</span>
-                  <input
-                    type="text"
-                    placeholder="Tìm kiếm"
-                    class="form-control"
-                    [(ngModel)]="searchKey"
-                    [ngModelOptions]="{ standalone: true }"
-                  />
-                </th>
-                <th scope="col">
-                  <span class="span-table-phantich">Username</span>
-                  <input
-                    type="text"
-                    placeholder="Tìm kiếm"
-                    class="form-control"
-                    [(ngModel)]="searchKey"
-                    [ngModelOptions]="{ standalone: true }"
-                  />
-                </th>
-                <th scope="col">
-                  <span class="span-table-phantich">Trạng thái</span>
-                </th>
-                <th scope="col">
-                  <span class="span-table-phantich">Lỗi kỹ thuật</span>
-                </th>
-                <th scope="col">
-                  <span class="span-table-phantich">Lỗi linh động</span>
-                </th>
-                <th scope="col">
-                  <span class="span-table-phantich">Option</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr *ngFor="let data of listOfPhanTichSanPhamByPLCTTN; let i = index" [class.table-warning]="capNhatLoiRow === data">
-                <td class="body-column">{{ i + 1 }}</td>
-                <td class="body-column">{{ data.tenSanPham }}</td>
-                <td class="body-column">{{ data.lotNumber }}</td>
-                <td class="body-column">{{ data.detail ? data.detail : '—' }}</td>
-                <td class="body-column">{{ data.namSanXuat }}</td>
-                <td class="body-column">{{ data.soLuong }}</td>
-                <td class="body-column">{{ data.tenNhanVienPhanTich }}</td>
-                <td class="body-column">{{ data.ngayKiemTra | date: 'YYYY-MM-dd hh:mm:ss' }}</td>
-                <td class="body-column">{{ data.username }}</td>
-                <td class="body-column"><input type="checkbox" [(ngModel)]="data.trangThai" [ngModelOptions]="{ standalone: true }" /></td>
-                <td class="body-column">{{ data.loiKyThuat }}</td>
-                <td class="body-column">{{ data.loiLinhDong }}</td>
-                <td class="body-column">
-                  <div class="btn-table">
-                    <button
-                      type="button"
-                      class="btn btn-warning"
-                      title="Cập nhật lỗi cho sản phẩm này"
-                      [disabled]="!data.id || isCapNhatLoi"
-                      (click)="moCapNhatLoi(data)"
-                    >
-                      <fa-icon [icon]="faPen"></fa-icon>
-                    </button>
-                    <button type="button" class="btn btn-danger" [disabled]="isDeletingKhaiBaoLoi" (click)="confirmDeleteKhaiBaoLoi(i)">
-                      <fa-icon [icon]="faTrash"></fa-icon>
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+
+      <!-- thanh chia: kéo để đổi độ rộng vùng lỗi / bảng -->
+      <div
+        class="thanh-chia"
+        title="Kéo để thay đổi độ rộng"
+        (pointerdown)="batDauKeoVungLoi($event)"
+        (pointermove)="keoVungLoi($event, khuVucPhanTich)"
+        (pointerup)="ketThucKeoVungLoi()"
+        (pointercancel)="ketThucKeoVungLoi()"
+      ></div>
+
+      <!-- --------------------------------------------- Table chi tiết phân tích sản phẩm--------------------------------------------------- -->
+      <div class="fixed-bottom" [class.chi-tiet-sp-fullscreen]="isFullScreenChiTietSP">
+        <div class="chi-tiet-sp-title-row">
+          <h2 class="section-title">Chi tiết thông tin sản phẩm</h2>
+          <div class="d-flex align-items-center gap-2">
+            <div ngbDropdown class="d-inline-block" autoClose="outside" placement="bottom-end">
+              <button type="button" class="btn btn-sm btn-outline-secondary" ngbDropdownToggle>Hiển thị cột</button>
+              <div ngbDropdownMenu class="menu-chon-cot">
+                <label class="dropdown-item mb-0" *ngFor="let cot of danhSachCotChiTietSP">
+                  <input type="checkbox" class="me-2" [(ngModel)]="cotHienChiTietSP[cot.key]" [ngModelOptions]="{ standalone: true }" />
+                  {{ cot.label }}
+                </label>
+              </div>
+            </div>
+            <button
+              type="button"
+              class="btn btn-sm btn-outline-secondary btn-toggle-fullscreen"
+              [title]="isFullScreenChiTietSP ? 'Thu nhỏ (Esc)' : 'Mở rộng toàn màn hình'"
+              (click)="toggleFullScreenChiTietSP()"
+            >
+              <fa-icon [icon]="isFullScreenChiTietSP ? faCompress : faExpand"></fa-icon>
+            </button>
+          </div>
         </div>
-      </form>
+        <form action="" class="chi-tiet-sp-form">
+          <div class="fixed-header-table">
+            <table class="table bang-nhe">
+              <thead>
+                <tr>
+                  <th scope="col" *ngIf="cotHienChiTietSP['stt']">
+                    <span class="span-table-phantich">STT</span>
+                  </th>
+                  <th scope="col" *ngIf="cotHienChiTietSP['tenSanPham']">
+                    <span class="span-table-phantich">Tên sản phẩm</span>
+                    <input
+                      type="text"
+                      placeholder="Tìm kiếm"
+                      class="form-control"
+                      list="ten_san_pham"
+                      [(ngModel)]="searchKey"
+                      [ngModelOptions]="{ standalone: true }"
+                    />
+                  </th>
+                  <th scope="col" *ngIf="cotHienChiTietSP['lot']">
+                    <span class="span-table-phantich">LOT</span>
+                    <input
+                      type="text"
+                      placeholder="Tìm kiếm"
+                      class="form-control"
+                      [(ngModel)]="searchKey"
+                      [ngModelOptions]="{ standalone: true }"
+                    />
+                  </th>
+                  <th scope="col" *ngIf="cotHienChiTietSP['serial']">
+                    <span class="span-table-phantich">Serial</span>
+                    <input
+                      type="text"
+                      placeholder="Tìm kiếm"
+                      class="form-control"
+                      [(ngModel)]="searchKey"
+                      [ngModelOptions]="{ standalone: true }"
+                    />
+                  </th>
+                  <th scope="col" *ngIf="cotHienChiTietSP['namSanXuat']">
+                    <span class="span-table-phantich">Năm sản xuất</span>
+                    <input
+                      type="text"
+                      placeholder="Tìm kiếm"
+                      class="form-control"
+                      [(ngModel)]="searchKey"
+                      [ngModelOptions]="{ standalone: true }"
+                    />
+                  </th>
+                  <th scope="col" *ngIf="cotHienChiTietSP['tongLoi']">
+                    <span class="span-table-phantich">Tổng lỗi</span>
+                  </th>
+                  <th scope="col" *ngIf="cotHienChiTietSP['nhanVien']">
+                    <span class="span-table-phantich">Nhân viên phân tích</span>
+                    <input
+                      type="text"
+                      placeholder="Tìm kiếm"
+                      class="form-control"
+                      [(ngModel)]="searchKey"
+                      [ngModelOptions]="{ standalone: true }"
+                    />
+                  </th>
+                  <th scope="col" *ngIf="cotHienChiTietSP['ngayKiemTra']">
+                    <span class="span-table-phantich">Ngày kiểm tra</span>
+                    <input
+                      type="text"
+                      placeholder="Tìm kiếm"
+                      class="form-control"
+                      [(ngModel)]="searchKey"
+                      [ngModelOptions]="{ standalone: true }"
+                    />
+                  </th>
+                  <th scope="col" *ngIf="cotHienChiTietSP['username']">
+                    <span class="span-table-phantich">Username</span>
+                    <input
+                      type="text"
+                      placeholder="Tìm kiếm"
+                      class="form-control"
+                      [(ngModel)]="searchKey"
+                      [ngModelOptions]="{ standalone: true }"
+                    />
+                  </th>
+                  <th scope="col" *ngIf="cotHienChiTietSP['trangThai']">
+                    <span class="span-table-phantich">Trạng thái</span>
+                  </th>
+                  <th
+                    scope="col"
+                    class="cot-dong-bang cot-kt"
+                    [class.cot-kt-sat-option]="!cotHienChiTietSP['loiLinhDong']"
+                    *ngIf="cotHienChiTietSP['loiKyThuat']"
+                  >
+                    <span class="span-table-phantich">Lỗi kỹ thuật</span>
+                  </th>
+                  <th scope="col" class="cot-dong-bang cot-ld" *ngIf="cotHienChiTietSP['loiLinhDong']">
+                    <span class="span-table-phantich">Lỗi linh động</span>
+                  </th>
+                  <th scope="col" class="cot-dong-bang cot-option text-center">
+                    <span class="span-table-phantich">Option</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let data of listOfPhanTichSanPhamByPLCTTN; let i = index" [class.table-warning]="capNhatLoiRow === data">
+                  <td class="body-column" *ngIf="cotHienChiTietSP['stt']">{{ i + 1 }}</td>
+                  <td class="body-column" *ngIf="cotHienChiTietSP['tenSanPham']">{{ data.tenSanPham }}</td>
+                  <td class="body-column" *ngIf="cotHienChiTietSP['lot']">{{ data.lotNumber }}</td>
+                  <td class="body-column" *ngIf="cotHienChiTietSP['serial']">{{ data.detail ? data.detail : '—' }}</td>
+                  <td class="body-column" *ngIf="cotHienChiTietSP['namSanXuat']">{{ data.namSanXuat }}</td>
+                  <td class="body-column" *ngIf="cotHienChiTietSP['tongLoi']">{{ data.soLuong }}</td>
+                  <td class="body-column" *ngIf="cotHienChiTietSP['nhanVien']">{{ data.tenNhanVienPhanTich }}</td>
+                  <td class="body-column" *ngIf="cotHienChiTietSP['ngayKiemTra']">{{ data.ngayKiemTra | date: 'YYYY-MM-dd hh:mm:ss' }}</td>
+                  <td class="body-column" *ngIf="cotHienChiTietSP['username']">{{ data.username }}</td>
+                  <td class="body-column" *ngIf="cotHienChiTietSP['trangThai']">
+                    <input type="checkbox" [(ngModel)]="data.trangThai" [ngModelOptions]="{ standalone: true }" />
+                  </td>
+                  <td
+                    class="body-column cot-dong-bang cot-kt"
+                    [class.cot-kt-sat-option]="!cotHienChiTietSP['loiLinhDong']"
+                    *ngIf="cotHienChiTietSP['loiKyThuat']"
+                  >
+                    {{ data.loiKyThuat }}
+                  </td>
+                  <td class="body-column cot-dong-bang cot-ld" *ngIf="cotHienChiTietSP['loiLinhDong']">{{ data.loiLinhDong }}</td>
+                  <td class="body-column cot-dong-bang cot-option text-center">
+                    <div class="btn-table">
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-outline-secondary"
+                        title="Cập nhật lỗi cho sản phẩm này"
+                        [disabled]="!data.id || isCapNhatLoi"
+                        (click)="moCapNhatLoi(data)"
+                      >
+                        <fa-icon [icon]="faPen"></fa-icon>
+                      </button>
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-outline-danger"
+                        [disabled]="isDeletingKhaiBaoLoi"
+                        (click)="confirmDeleteKhaiBaoLoi(i)"
+                      >
+                        <fa-icon [icon]="faTrash"></fa-icon>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </form>
+      </div>
     </div>
 
     <!-- Popup xác nhận xóa bản ghi Chi tiết thông tin sản phẩm -->

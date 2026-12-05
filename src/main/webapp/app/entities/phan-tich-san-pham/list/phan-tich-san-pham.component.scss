@@ -5,10 +5,11 @@
 }
 
 .info-card {
-  border: 1px solid #9d9d9d;
+  border: 1px solid #e3e8ee;
   border-radius: 10px;
-  padding: 2rem 1rem;
-  background: #ececec;
+  padding: 0.75rem 1rem;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(15, 40, 70, 0.06);
 }
 
 ::ng-deep .slickgrid-container .slick-cell.number-cell {
@@ -71,10 +72,11 @@
 }
 
 .info-card {
-  border: 1px solid #9d9d9d;
+  border: 1px solid #e3e8ee;
   border-radius: 10px;
-  padding: 2rem 1rem;
-  background: #ececec;
+  padding: 0.75rem 1rem;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(15, 40, 70, 0.06);
 }
 
 ::ng-deep .slickgrid-container .slick-cell.number-cell {
@@ -109,12 +111,14 @@
   width: 100%;
   box-sizing: border-box;
 }
-.error-auto-grid-5col {
+// lưới lỗi bên trái: mặc định 2 cột, kéo vùng lỗi rộng ra thì tự tăng số cột (mỗi nút tối thiểu 220px),
+// các nút cao bằng nhau
+.error-grid-loi {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 15px;
+  grid-template-columns: repeat(auto-fill, minmax(min(220px, calc(50% - 3px)), 1fr));
+  grid-auto-rows: 44px;
+  gap: 6px;
   width: 100%;
-  align-items: start; /* Căn các item lên trên */
 }
 
 /* Auto Grid Layout linh hoạt */
@@ -125,16 +129,15 @@
   width: 100%;
 }
 
-.error-item,
-.error-item-auto {
+.error-item {
   margin-bottom: 8px;
 }
 
 /* Compact Button Styles */
 .btn-error-compact {
   width: 100%;
-  height: 44px; /* Tăng từ 36px để đảm bảo touch-friendly */
-  font-size: 18px;
+  height: 100%; // cao theo hàng của lưới (44px) để các nút đều nhau
+  font-size: 15px;
   font-weight: 600;
   text-align: center;
   background: #057eba;
@@ -143,11 +146,22 @@
   border-radius: 6px;
   cursor: pointer;
   transition: all 0.2s ease;
-  padding: 6px 8px;
-  white-space: nowrap;
+  padding: 4px 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   overflow: hidden;
-  text-overflow: ellipsis;
-  min-height: 44px; /* Đảm bảo minimum touch target */
+
+  // tên lỗi dài thì xuống dòng, tối đa 2 dòng
+  .ten-loi {
+    white-space: normal;
+    word-break: break-word;
+    line-height: 1.25;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
 }
 
 .btn-error-compact:hover {
@@ -191,7 +205,29 @@
   overflow: hidden;
   font-size: 14px;
   z-index: 999;
-  padding: 1rem 2rem;
+  padding: 0.5rem 0.75rem;
+  // màn thấp: cả popup cuộn được, vẫn đủ chỗ cho 10 lỗi bên trái
+  overflow-y: auto;
+}
+
+// thanh cuộn mảnh cho vùng lỗi và bảng
+@mixin thanh-cuon-nho {
+  scrollbar-width: thin;
+  scrollbar-color: #b5b5b5 transparent;
+
+  &::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: #b5b5b5;
+    border-radius: 3px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
 }
 
 /* Header & Footer */
@@ -201,21 +237,120 @@
   top: 0;
   z-index: 1000;
   background: #f9f9f9;
-  padding: 0.75rem 1rem;
+  padding: 0.5rem 0.75rem;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
 }
 
+// vùng chính: trái = Chi tiết lỗi, phải = Chi tiết thông tin sản phẩm
+// 10 lỗi = 5 hàng x 44px + 4 khoảng cách 6px + tiêu đề / padding
+$chieu-cao-10-loi: 5 * 44px + 4 * 6px + 52px;
+
+.khu-vuc-phan-tich {
+  flex: 1 1 auto;
+  min-height: $chieu-cao-10-loi;
+  display: flex;
+  margin-top: 0.5rem;
+
+  // khung trái, độ rộng do thanh chia điều khiển (--rong-vung-loi)
+  .scrollable-middle {
+    flex: 0 0 var(--rong-vung-loi, 34%);
+    max-width: calc(100% - 360px);
+    min-height: 0;
+    overflow-y: auto;
+    padding: 0 0.5rem 0.5rem 0;
+    @include thanh-cuon-nho;
+  }
+
+  // tiêu đề + ô lọc lỗi, đứng yên khi cuộn danh sách lỗi
+  .tieu-de-loi {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.25rem 0 0.4rem;
+    background: #fff;
+
+    .section-title {
+      white-space: nowrap;
+    }
+
+    .o-loc-loi {
+      flex: 1;
+      min-width: 0;
+    }
+  }
+
+  // thanh chia kéo được giữa 2 vùng
+  .thanh-chia {
+    flex: 0 0 8px;
+    cursor: col-resize;
+    touch-action: none;
+    border-radius: 4px;
+    background: linear-gradient(to right, transparent 3px, #d0d7de 3px, #d0d7de 5px, transparent 5px);
+
+    &:hover {
+      background: #cfe3ef;
+    }
+  }
+
+  &.dang-keo {
+    cursor: col-resize;
+    user-select: none;
+
+    .thanh-chia {
+      background: #9cc6dd;
+    }
+  }
+
+  .fixed-header-table {
+    @include thanh-cuon-nho;
+  }
+
+  // màn nhỏ: xếp lỗi lên trên bảng, vùng lỗi luôn thấy đủ 10 lỗi và cuộn được
+  @media (max-width: 991.98px) {
+    flex-direction: column;
+
+    .scrollable-middle {
+      flex: 0 0 $chieu-cao-10-loi;
+      max-width: 100%;
+      padding-right: 0;
+    }
+
+    .thanh-chia {
+      display: none;
+    }
+
+    .fixed-bottom {
+      min-height: 300px;
+    }
+  }
+}
+
+.menu-chon-cot {
+  max-height: 60vh;
+  overflow-y: auto;
+  font-size: 14px;
+
+  .dropdown-item {
+    cursor: pointer;
+    padding: 0.25rem 0.75rem;
+  }
+}
+
 .fixed-bottom {
-  position: sticky;
-  bottom: 2rem;
+  // ghi đè .fixed-bottom của bootstrap (position: fixed)
+  position: relative;
+  left: auto;
+  right: auto;
+  bottom: auto;
   z-index: 1000;
   background: #f9f9f9;
-  padding: 0.75rem 1rem;
-  box-shadow: 0 -2px 4px rgba(0, 0, 0, 0.05);
-  // chiếm khoảng 1/3 chiều cao popup, không bị co lại bởi vùng Chi tiết lỗi
-  flex: 0 0 auto;
-  height: 33vh;
-  min-height: 220px;
+  padding: 0.5rem 0.75rem;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -253,7 +388,63 @@
       position: sticky;
       top: 0;
       z-index: 2;
-      background-color: #006699;
+    }
+
+    // các cột tự co lại theo độ rộng bảng, chữ dài thì xuống dòng
+    th,
+    td {
+      white-space: normal;
+      word-break: break-word;
+    }
+
+    thead .form-control {
+      width: 100%;
+      min-width: 0;
+    }
+
+    // đóng băng 3 cột bên phải: Lỗi kỹ thuật, Lỗi linh động, Option (luôn nhìn thấy khi bảng nhiều cột)
+    $rong-option: 108px;
+    $rong-cot-loi: 70px;
+
+    .cot-dong-bang {
+      position: sticky;
+      z-index: 1;
+    }
+
+    thead th.cot-dong-bang {
+      z-index: 3;
+    }
+
+    tbody td.cot-dong-bang {
+      background-color: #fff;
+    }
+
+    tbody tr.table-warning td.cot-dong-bang {
+      background-color: #fff3cd;
+    }
+
+    .cot-option {
+      right: 0;
+      width: $rong-option;
+      min-width: $rong-option;
+    }
+
+    .cot-ld {
+      right: $rong-option;
+      width: $rong-cot-loi;
+      min-width: $rong-cot-loi;
+    }
+
+    .cot-kt {
+      right: $rong-option + $rong-cot-loi;
+      width: $rong-cot-loi;
+      min-width: $rong-cot-loi;
+      border-left: 1px solid #c8d1d9;
+
+      // cột Lỗi linh động đang ẩn thì Lỗi kỹ thuật nằm sát cột Option
+      &.cot-kt-sat-option {
+        right: $rong-option;
+      }
     }
   }
 
@@ -333,8 +524,230 @@
   }
 }
 
-.table-phan-tich-loi {
-  margin-bottom: 5px !important;
+.sp-header-info {
+  min-width: 0;
+  padding-bottom: 0.4rem;
+}
+
+.sp-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 1.25rem;
+  margin-top: 0.25rem;
+  font-size: 14px;
+  color: #333;
+}
+
+.sp-meta-label {
+  color: #6c757d;
+  font-size: 12px;
+  text-transform: uppercase;
+  margin-right: 0.4rem;
+}
+
+.sp-badge-tinh-trang {
+  padding: 2px 10px;
+  border-radius: 12px;
+  background: #e7f1f8;
+  color: #006699;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.sp-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 1.6fr);
+  gap: 0.75rem;
+  margin: 0.6rem 0 0.5rem;
+
+  &.sp-stats-4 {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.6fr);
+    margin-bottom: 0.9rem;
+  }
+}
+
+.sp-stat {
+  border-radius: 8px;
+  padding: 0.45rem 0.9rem;
+  box-shadow: 0 2px 6px rgba(15, 40, 70, 0.08);
+
+  &.sp-stat-blue {
+    background: #eaf3fb;
+    color: #0b5a8a;
+  }
+
+  &.sp-stat-green {
+    background: #e8f6ee;
+    color: #1e7b45;
+  }
+
+  &.sp-stat-orange {
+    background: #fff3e3;
+    color: #b36200;
+  }
+
+  &.sp-stat-red {
+    background: #fdecec;
+    color: #c0392b;
+  }
+
+  &.sp-stat-gray {
+    background: #f3f5f8;
+    color: #2d3a48;
+  }
+}
+
+.sp-stat-label {
+  font-size: 12px;
+  color: #5f6b7a;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+.sp-stat-value {
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.sp-stat-sub {
+  font-size: 13px;
+  font-weight: 400;
+  color: #6c757d;
+}
+
+.sp-progress {
+  height: 8px;
+  margin-top: 4px;
+  border-radius: 4px;
+  background: #dde3ea;
+  overflow: hidden;
+}
+
+.sp-progress-bar {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.3s;
+}
+
+.sp-badge-trang-thai {
+  padding: 2px 10px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+// thẻ bảng sản phẩm ở dialog Thông tin mã tiếp nhận
+.info-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+
+  .search-group {
+    width: 320px;
+    max-width: 50%;
+  }
+}
+
+// bảng nhẹ: header màu đậm, dòng phân cách mảnh, không kẻ sọc
+.table.bang-nhe {
+  margin-bottom: 0;
+  font-size: 14px;
+
+  thead th {
+    background-color: #006699;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    border-bottom: none;
+    white-space: nowrap;
+    vertical-align: middle;
+  }
+
+  // nút thao tác trong cột Option căn giữa
+  .btn-table {
+    justify-content: center;
+  }
+
+  .btn-icon {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+  }
+
+  tbody td {
+    border-bottom: 1px solid #eef1f5;
+  }
+
+  tbody tr:hover td {
+    background-color: #f7fafc;
+  }
+}
+
+.tien-do-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+
+  .sp-progress {
+    flex: 1;
+    margin-top: 0;
+    min-width: 60px;
+  }
+
+  span {
+    min-width: 2.5rem;
+    text-align: right;
+    font-size: 13px;
+  }
+}
+
+// thanh thao tác khai báo (Thông tin SP / Scan LOT / Scan Serial)
+.group-btn-scan {
+  padding-top: 0.5rem;
+  border-top: 1px dashed #dbe2ea;
+}
+
+.btn-thao-tac {
+  height: 40px;
+  padding: 0 1rem;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.close-btn-circle {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid #f5c2c7;
+  background: #fde2e4;
+  color: #dc3545;
+  font-size: 24px;
+  font-weight: bold;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 0 2px;
+  cursor: pointer;
+  box-shadow: 0 2px 4px rgba(220, 53, 69, 0.25);
+  transition: background 0.15s, color 0.15s, transform 0.15s;
+
+  &:hover {
+    background: #dc3545;
+    color: #fff;
+    transform: scale(1.08);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #dc3545;
+    outline-offset: 2px;
+  }
 }
 
 .dialog-title {
@@ -347,6 +760,13 @@
   font-size: 16px;
   font-weight: 500;
   margin-bottom: 0.5rem;
+}
+
+// tiêu đề vùng khai báo lỗi / kết quả phân tích: vạch màu bên trái để phân cấp
+.khu-vuc-phan-tich .section-title {
+  font-weight: 600;
+  padding-left: 0.5rem;
+  border-left: 3px solid #006699;
 }
 
 ::ng-deep .card {

@@ -103,7 +103,6 @@ export class PhanTichSanPhamComponent implements OnInit {
   danhSachTinhTrangUrl = this.applicationConfigService.getEndpointFor('api/danh-sach-tinh-trangs');
   loiUrl = this.applicationConfigService.getEndpointFor('api/lois');
   postMaBienBanUrl = this.applicationConfigService.getEndpointFor('api/ma-bien-ban/post');
-  updateDonBaoHanhUrl = this.applicationConfigService.getEndpointFor('api/update-don-bao-hanh');
 
   // biến chứa danh sách cần dùng
   donBaoHanhs: any[] = [];
@@ -236,9 +235,6 @@ export class PhanTichSanPhamComponent implements OnInit {
   popupInBBTN2 = false;
   popupInBBTN3 = false;
   popupInBBTN4 = false;
-  groupOptionsTN = false;
-  groupOptionsKN = true;
-  groupOptionsTL = true;
 
   popupInBBKN = false;
   popupInBBTL = false;
@@ -290,10 +286,8 @@ export class PhanTichSanPhamComponent implements OnInit {
   isPopupVisible = false;
   popupMessage = '';
   trangThaiIn = '';
-  trangThaiInTN = '';
-  trangThaiInKN = '';
-  trangThaiInTL = '';
-  maKhoPrint = '';
+  // biên bản đã in của đơn đang chọn, dùng hiển thị trạng thái in theo loại / kho
+  bienBanDaInCuaDon: any[] = [];
   // Biến giá trị của input range
   inputValues: number[] = [0, 40, 70, 100];
   // rangeColors: { min: number; max: number;  color: string }[] = [
@@ -1309,49 +1303,31 @@ export class PhanTichSanPhamComponent implements OnInit {
   openPopupBtn(): void {
     this.navBarComponent.toggleSidebar2();
     this.popupSelectButton = true;
-    console.log('id dbh', this.donBaoHanh.id);
-    if (this.donBaoHanh?.id) {
-      this.http.get<any>(`api/danh-sach-bien-ban/${this.donBaoHanh.id as number}`).subscribe(res => {
-        console.log('res', res);
-        this.danhSachBienBan = res;
-        this.bienBanTiepNhan = res.find((item: any) => item.loaiBienBan === 'Tiếp nhận');
-        this.bienBanKiemNghiem = res.find((item: any) => item.loaiBienBan === 'Kiểm nghiệm');
-        const maKhoArr = new Set<string>();
-        let trangThaiInTNUpdate = false;
-        let trangThaiInKNUpdate = false;
-        let trangThaiInTLUpdate = false;
+    this.taiBienBanDaIn();
+  }
 
-        res.forEach((item: any) => {
-          console.log('dbh id', item.id);
-          console.log('so lan in', item.soLanIn);
-          console.log('bien ban', item.loaiBienBan);
-          if (item.maKho && item.maKho.trim() !== '') {
-            maKhoArr.add(item.maKho);
-          }
-          if (item.loaiBienBan === 'Tiếp nhận') {
-            this.trangThaiInTN = item.soLanIn > 0 || item.soLanIn === null || undefined ? 'Đã in' : 'Chưa in';
-            trangThaiInTNUpdate = true;
-          } else if (item.loaiBienBan === 'Kiểm nghiệm') {
-            this.trangThaiInKN = item.soLanIn > 0 || item.soLanIn === null || undefined ? 'Đã in kho' : 'Chưa in';
-            trangThaiInKNUpdate = true;
-          } else if (item.loaiBienBan === 'Thanh lý') {
-            this.trangThaiInTL = item.soLanIn > 0 || item.soLanIn === null || undefined ? 'Đã in kho' : 'Chưa in';
-            trangThaiInTLUpdate = true;
-          }
-        });
-        if (!trangThaiInTNUpdate) {
-          this.trangThaiInTN = 'Chưa in';
-        }
-        if (!trangThaiInKNUpdate) {
-          this.trangThaiInKN = 'Chưa in';
-        }
-        if (!trangThaiInTLUpdate) {
-          this.trangThaiInTL = 'Chưa in';
-        }
-        this.maKhoPrint = Array.from(maKhoArr).join(', ');
-        console.log('thanh ly', this.trangThaiInTL);
-      });
+  // tải các biên bản đã in của đơn (bản ghi chỉ được tạo khi bấm In, nên có bản ghi = đã in)
+  taiBienBanDaIn(): void {
+    if (!this.donBaoHanh?.id) {
+      return;
     }
+    const donBaoHanhId = this.donBaoHanh.id;
+    this.http.get<any[]>(`api/danh-sach-bien-ban/${donBaoHanhId as number}`).subscribe(res => {
+      // đã chọn đơn khác trong lúc chờ API -> bỏ qua
+      if (this.donBaoHanh.id !== donBaoHanhId) {
+        return;
+      }
+      this.danhSachBienBan = res;
+      this.bienBanDaInCuaDon = res;
+      this.bienBanTiepNhan = res.find((item: any) => item.loaiBienBan === 'Tiếp nhận');
+      this.bienBanKiemNghiem = res.find((item: any) => item.loaiBienBan === 'Kiểm nghiệm');
+    });
+  }
+
+  // biên bản đã in theo loại (và theo kho với Kiểm nghiệm / Thanh lý), undefined = chưa in
+  timBienBanDaIn(loaiBienBan: string, tenKho?: string): any {
+    const maKho = tenKho ? this.getMaKhoFromTenKho(tenKho) : null;
+    return this.bienBanDaInCuaDon.find(b => b.loaiBienBan === loaiBienBan && (maKho === null || b.maKho === maKho));
   }
 
   openPopupPTMTN(): void {
@@ -1532,53 +1508,6 @@ export class PhanTichSanPhamComponent implements OnInit {
     }
   }
 
-  showGroupOptionsTN(): void {
-    this.groupOptionsTN = true;
-  }
-
-  showGroupOptionsKN(): void {
-    if (this.trangThaiInTN !== 'Đã in' || !this.bienBanTiepNhan) {
-      this.openPopupNoti('Vui lòng in biên bản tiếp nhận trước');
-      return;
-    }
-    this.groupOptionsKN = true;
-    this.groupOptionsTL = true;
-    this.groupOptionsTN = false;
-    console.log('trangThaiInTN:', this.trangThaiInTN);
-    console.log('bienBanTiepNhan:', this.bienBanTiepNhan);
-    console.log('bienBanKiemNghiem:', this.bienBanKiemNghiem);
-  }
-
-  showGroupOptionsTL(): void {
-    if (this.trangThaiInTN !== 'Đã in' || !this.bienBanTiepNhan) {
-      this.openPopupNoti('Vui lòng in biên bản tiếp nhận trước');
-      return;
-    }
-
-    // Lọc lại danh sách kho thanh lý: chỉ giữ kho đã in kiểm nghiệm
-    this.resultOfSanPhamTheoKhoTL = this.resultOfSanPhamTheoKhoTL.filter(data => {
-      const maKho = this.getMaKhoFromTenKho(data.key);
-      const daInKiemNghiem = (this.bienBanKiemNghiem as any[])?.some(
-        (b: any) => b?.maKho === maKho && b?.donBaoHanh?.id === this.donBaoHanh.id
-      );
-      return daInKiemNghiem;
-    });
-
-    if (this.resultOfSanPhamTheoKhoTL.length === 0) {
-      this.openPopupNoti('Chưa có kho nào được in kiểm nghiệm để in biên bản thanh lý');
-      return;
-    }
-
-    this.groupOptionsTL = true;
-    this.groupOptionsKN = true;
-    this.groupOptionsTN = false;
-
-    // console.log(
-    //   '✅ Kho thanh lý được phép:',
-    //   this.resultOfSanPhamTheoKhoTL.map(k => k.key)
-    // );
-  }
-
   caculateErrors(index: any): void {
     for (let j = 0; j < this.resultOfSanPhamTheoKho[index].value.length; j++) {
       this.http.get<any>(`api/tinh-toan-so-luong-loi/${this.resultOfSanPhamTheoKho[index].value[j].id as number}`).subscribe(res => {
@@ -1732,6 +1661,8 @@ export class PhanTichSanPhamComponent implements OnInit {
         this.isLoading = false;
         return;
       }
+      // biên bản thanh lý dẫn chiếu số biên bản kiểm nghiệm của đúng kho này
+      this.bienBanKiemNghiem = bienBanKNTheoKho;
 
       const bienBanTL = danhSachBienBan.find(
         b => b.loaiBienBan === this.loaiBienBan && b.donBaoHanh.id === this.donBaoHanh.id && b.maKho === maKho
@@ -1830,13 +1761,13 @@ export class PhanTichSanPhamComponent implements OnInit {
     this.themMoiBienBan.soLanIn++;
     this.themMoiBienBan.createdAt = new Date().toISOString();
     this.donBaoHanh.trangThaiIn = 'Đã in';
-    this.http.put<any>(`${this.updateDonBaoHanhUrl}`, this.donBaoHanh).subscribe(() => {
-      console.log(this.donBaoHanh);
-    });
+    // chỉ gửi trường trangThaiIn, không PUT cả object đơn (tránh ghi đè trạng thái / số lượng người khác vừa cập nhật)
+    this.http.patch<any>(`api/don-bao-hanhs/${this.donBaoHanh.id as number}`, { id: this.donBaoHanh.id, trangThaiIn: 'Đã in' }).subscribe();
     this.http.post<any>(this.postMaBienBanUrl, this.themMoiBienBan).subscribe(res => {
       console.log('thành công:', res);
       this.getDanhSachBienBan();
-      this.openPopupBtn();
+      this.popupSelectButton = true;
+      this.taiBienBanDaIn();
       // window.location.reload();
       this.popupInBBTL = false;
       this.popupInBBTN = false;

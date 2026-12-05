@@ -165,6 +165,9 @@ public class DonBaoHanhResource {
                 if (donBaoHanh.getNgayTraBienBan() != null) {
                     existingDonBaoHanh.setNgayTraBienBan(donBaoHanh.getNgayTraBienBan());
                 }
+                if (donBaoHanh.getTrangThaiIn() != null) {
+                    existingDonBaoHanh.setTrangThaiIn(donBaoHanh.getTrangThaiIn());
+                }
 
                 return existingDonBaoHanh;
             })

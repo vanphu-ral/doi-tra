@@ -742,68 +742,71 @@
       <!-- <button class="btn btn-outline-primary btn-option btn-addTN me-2" style="height: 2.5rem" (click)="testapi()" >Apply</button> -->
 
       <h2>Chọn kiểu biên bản in</h2>
-      <span class="close-btn" (click)="closePopupBtn()" style="float: right">&times;</span>
+      <button type="button" class="close-btn-circle" title="Đóng" aria-label="Đóng" (click)="closePopupBtn()">&times;</button>
     </div>
-    <div id="hiddenToolbar" class="group-btn-inBBPT">
-      <div>
-        <div class="group-select-btn-in">
-          <span class="label-btn-select-bb">Trạng thái: {{ trangThaiInTN }} </span>
-          <button type="button" class="btn btn-primary btn-options-in btn-popup-in" (click)="openPopupBBTN()">Biên bản tiếp nhận</button>
-        </div>
-      </div>
-
-      <div>
-        <div class="group-select-btn-in">
-          <span class="label-btn-select-bb">Trạng thái: {{ trangThaiInKN }} {{ maKhoPrint }}</span>
-          <button type="button" class="btn btn-primary btn-options-in btn-popup-in" (click)="showGroupOptionsKN()">
-            Biên bản kiểm nghiệm
+    <div id="hiddenToolbar" class="in-bb">
+      <!-- Biên bản tiếp nhận: 1 biên bản cho cả đơn -->
+      <section class="in-bb-nhom">
+        <h3 class="in-bb-tieu-de">Biên bản tiếp nhận</h3>
+        <div class="in-bb-dong">
+          <span class="in-bb-ten">Cả đơn</span>
+          <ng-container *ngTemplateOutlet="trangThaiInTpl; context: { $implicit: timBienBanDaIn('Tiếp nhận') }"></ng-container>
+          <button type="button" class="btn btn-sm btn-primary in-bb-nut" (click)="openPopupBBTN()">
+            {{ timBienBanDaIn('Tiếp nhận') ? 'In lại' : 'In' }}
           </button>
         </div>
+      </section>
 
-        <div class="group-btn-options" *ngIf="groupOptionsKN === true">
-          <div class="btn-kho-wrapper" style="display: flex; gap: 5px">
-            <ng-container *ngFor="let data of resultOfSanPhamTheoKho; let i = index">
-              <button
-                *ngIf="data.key && getUniqueCount(data.value) > 0"
-                class="btn"
-                style="background: #3399cc; border-radius: 5px; color: #fff"
-                (click)="openPopupInBBKN(i, data.key)"
-              >
-                {{ data.key }}: {{ getUniqueCount(data.value) }} SP
-              </button>
-            </ng-container>
+      <!-- Biên bản kiểm nghiệm: theo từng kho, cần in tiếp nhận trước -->
+      <section class="in-bb-nhom">
+        <h3 class="in-bb-tieu-de">Biên bản kiểm nghiệm</h3>
+        <ng-container *ngFor="let data of resultOfSanPhamTheoKho; let i = index">
+          <div class="in-bb-dong" *ngIf="data.key && getUniqueCount(data.value) > 0">
+            <span class="in-bb-ten">{{ data.key }} · {{ getUniqueCount(data.value) }} SP</span>
+            <ng-container
+              *ngTemplateOutlet="trangThaiInTpl; context: { $implicit: timBienBanDaIn('Kiểm nghiệm', data.key) }"
+            ></ng-container>
+            <span class="in-bb-goi-y" *ngIf="!timBienBanDaIn('Tiếp nhận')">Cần in biên bản tiếp nhận trước</span>
+            <button
+              type="button"
+              class="btn btn-sm btn-primary in-bb-nut"
+              [disabled]="!timBienBanDaIn('Tiếp nhận')"
+              (click)="openPopupInBBKN(i, data.key)"
+            >
+              {{ timBienBanDaIn('Kiểm nghiệm', data.key) ? 'In lại' : 'In' }}
+            </button>
           </div>
-        </div>
-      </div>
-      <div>
-        <div class="group-select-btn-in">
-          <span class="label-btn-select-bb">Trạng thái: {{ trangThaiInTL }} {{ maKhoPrint }}</span>
-          <button
-            type="button"
-            class="btn btn-primary btn-options-in btn-popup-in-2"
-            *ngIf="resultOfSanPhamTheoKhoTL.length > 0"
-            (click)="groupOptionsTL = true; groupOptionsKN = false; groupOptionsTN = false"
-          >
-            Biên bản thanh lý
-          </button>
-        </div>
-        <div class="group-btn-options" *ngIf="groupOptionsTL === true">
-          <div class="btn-kho-wrapper" style="display: flex; gap: 5px">
-            <ng-container *ngFor="let data of resultOfSanPhamTheoKhoTL; let i = index">
-              <button
-                *ngIf="data.key && getUniqueCount(data.value) > 0"
-                class="btn"
-                style="background: #3399cc; border-radius: 5px; color: #fff"
-                (click)="openPopupInBBTL(i, data.key)"
-              >
-                {{ data.key }}: {{ getUniqueCount(data.value) }} SP
-              </button>
-            </ng-container>
+        </ng-container>
+        <div class="in-bb-trong" *ngIf="resultOfSanPhamTheoKho.length === 0">Không có sản phẩm cần in</div>
+      </section>
+
+      <!-- Biên bản thanh lý: theo từng kho, cần in kiểm nghiệm của kho đó trước -->
+      <section class="in-bb-nhom">
+        <h3 class="in-bb-tieu-de">Biên bản thanh lý</h3>
+        <ng-container *ngFor="let data of resultOfSanPhamTheoKhoTL; let i = index">
+          <div class="in-bb-dong" *ngIf="data.key && getUniqueCount(data.value) > 0">
+            <span class="in-bb-ten">{{ data.key }} · {{ getUniqueCount(data.value) }} SP</span>
+            <ng-container *ngTemplateOutlet="trangThaiInTpl; context: { $implicit: timBienBanDaIn('Thanh lý', data.key) }"></ng-container>
+            <span class="in-bb-goi-y" *ngIf="!timBienBanDaIn('Kiểm nghiệm', data.key)">Cần in kiểm nghiệm {{ data.key }} trước</span>
+            <button
+              type="button"
+              class="btn btn-sm btn-primary in-bb-nut"
+              [disabled]="!timBienBanDaIn('Kiểm nghiệm', data.key)"
+              (click)="openPopupInBBTL(i, data.key)"
+            >
+              {{ timBienBanDaIn('Thanh lý', data.key) ? 'In lại' : 'In' }}
+            </button>
           </div>
-        </div>
-      </div>
+        </ng-container>
+        <div class="in-bb-trong" *ngIf="resultOfSanPhamTheoKhoTL.length === 0">Không có sản phẩm cần in</div>
+      </section>
     </div>
   </div>
+  <ng-template #trangThaiInTpl let-bb>
+    <span class="in-bb-trang-thai" [class.da-in]="bb">
+      {{ bb ? 'Đã in' + (bb.soLanIn ? ' · ' + bb.soLanIn + ' lần' : '') : 'Chưa in' }}
+    </span>
+  </ng-template>
   <!-- ------------------------------------------------------ popup chi tiết lỗi của tất cả sản phẩm theo đơn bảo hành ----------------------->
   <div class="table-responsive popup-background" role="dialog" *ngIf="popupShowChiTietLoi === true">
     <div class="popup-container">

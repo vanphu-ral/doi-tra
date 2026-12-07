@@ -77,6 +77,20 @@ public interface PhanLoaiChiTietTiepNhanRepository extends JpaRepository<PhanLoa
     )
     List<PhanLoaiChiTietTiepNhan> findByDonBaoHanhId(@Param("donBaoHanhId") Long donBaoHanhId);
 
+    // danh sách sản phẩm cần phân tích của đơn (dialog Thông tin mã tiếp nhận): chỉ lấy cột cần hiển thị,
+    // bỏ tình trạng "Không BH" (id 3) và dòng số lượng 0
+    @Query(
+        "SELECT pl.id, pl.soLuong, tt.id, tt.tenTinhTrangPhanLoai, sp.id, sp.name, sp.sapCode, sp.donVi, k.tenKho " +
+        "FROM PhanLoaiChiTietTiepNhan pl " +
+        "JOIN pl.chiTietSanPhamTiepNhan ct " +
+        "LEFT JOIN pl.danhSachTinhTrang tt " +
+        "LEFT JOIN ct.sanPham sp " +
+        "LEFT JOIN sp.kho k " +
+        "WHERE ct.donBaoHanh.id = :donBaoHanhId AND (tt.id IS NULL OR tt.id <> 3) AND pl.soLuong > 0 " +
+        "ORDER BY ct.id, pl.id"
+    )
+    List<Object[]> sanPhamPhanTichCuaDon(@Param("donBaoHanhId") Long donBaoHanhId);
+
     @Query(
         value = "SELECT ct.don_bao_hanh_id AS donBaoHanhId, SUM(pl.so_luong) AS slPhanTich " +
         "FROM phan_loai_chi_tiet_tiep_nhan pl " +

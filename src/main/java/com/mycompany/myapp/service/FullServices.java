@@ -561,6 +561,49 @@ public class FullServices {
             .collect(Collectors.toList());
     }
 
+    //☺ danh sách sản phẩm cần phân tích của đơn + tiến độ, gộp trong 1 request
+    // (thay cho 3 request chi tiết / tình trạng / phân loại trả về entity lồng nhau + 1 request tiến độ)
+    public List<Map<String, Object>> sanPhamPhanTichCuaDon(Long donBaoHanhId) {
+        Map<Long, Map<String, Object>> tienDoMap = new HashMap<>();
+        for (Map<String, Object> row : this.tienDoTheoPhanLoaiCuaDon(donBaoHanhId)) {
+            tienDoMap.put((Long) row.get("phanLoaiId"), row);
+        }
+        List<Map<String, Object>> ketQua = new ArrayList<>();
+        for (Object[] row : this.phanLoaiChiTietTiepNhanRepository.sanPhamPhanTichCuaDon(donBaoHanhId)) {
+            Long phanLoaiId = (Long) row[0];
+
+            Map<String, Object> tinhTrang = new HashMap<>();
+            tinhTrang.put("id", row[2]);
+            tinhTrang.put("tenTinhTrangPhanLoai", row[3]);
+
+            Map<String, Object> phanLoai = new HashMap<>();
+            phanLoai.put("id", phanLoaiId);
+            phanLoai.put("soLuong", row[1]);
+            phanLoai.put("danhSachTinhTrang", tinhTrang);
+
+            Map<String, Object> sanPham = new HashMap<>();
+            sanPham.put("id", row[4]);
+            sanPham.put("name", row[5]);
+            sanPham.put("sapCode", row[6]);
+            sanPham.put("donVi", row[7]);
+
+            Map<String, Object> tienDo = tienDoMap.get(phanLoaiId);
+            Map<String, Object> item = new HashMap<>();
+            item.put("id", phanLoaiId);
+            item.put("slTiepNhan", row[1]);
+            item.put("tinhTrang", row[3] != null ? row[3] : "");
+            item.put("tenSanPham", row[5] != null ? row[5] : "");
+            item.put("tenKho", row[8] != null ? row[8] : "Không xác định");
+            item.put("sanPham", sanPham);
+            item.put("phanLoaiChiTietTiepNhan", phanLoai);
+            item.put("slDaPhanTich", tienDo != null ? tienDo.get("slDaPhanTich") : 0);
+            item.put("loiKyThuat", tienDo != null ? tienDo.get("loiKyThuat") : 0);
+            item.put("loiLinhDong", tienDo != null ? tienDo.get("loiLinhDong") : 0);
+            ketQua.add(item);
+        }
+        return ketQua;
+    }
+
     //☺ lỗi của mọi sản phẩm đã phân tích trong 1 dòng phân loại (dialog Phân tích chi tiết sản phẩm)
     public List<Map<String, Object>> loiTheoPhanLoai(Long phanLoaiId) {
         return this.phanTichLoiRepository.loiTheoPhanLoaiNative(phanLoaiId)

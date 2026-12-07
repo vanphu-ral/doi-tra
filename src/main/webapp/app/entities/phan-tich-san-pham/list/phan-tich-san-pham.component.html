@@ -23,8 +23,8 @@
   </div>
 </div> -->
 <!---------------------------------------------------------- popup chi tiết sản phẩm phân tích --------------------------------------------------->
-<div class="table-responsive popup-background full-overlay" role="dialog" *ngIf="popupPTMTN === true">
-  <div class="popup-container full-container">
+<div class="popup-background full-overlay ptmtn-overlay" role="dialog" *ngIf="popupPTMTN === true">
+  <div class="popup-container full-container ptmtn-container">
     <div class="popup-header">
       <div class="sp-header-info">
         <h2 class="dialog-title">Thông tin mã tiếp nhận</h2>
@@ -104,37 +104,73 @@
                 </tr>
               </thead>
               <tbody>
-                <tr *ngFor="let data of listOfChiTietSanPhamPhanTich; let i = index">
-                  <td class="text-center">
-                    <button
-                      type="button"
-                      class="btn btn-sm btn-primary btn-icon"
-                      title="Phân tích chi tiết sản phẩm"
-                      (click)="openPopupChiTietLoi(data.id, i)"
-                    >
-                      <fa-icon icon="pencil"></fa-icon>
-                    </button>
+                <tr *ngIf="dangTaiSPTN">
+                  <td colspan="9" class="o-dang-tai">
+                    <div class="spinner-border text-primary" role="status"></div>
+                    <div>Đang tải danh sách sản phẩm...</div>
                   </td>
-                  <td class="text-muted">{{ i + 1 }}</td>
-                  <td>{{ data.tenSanPham }}</td>
-                  <td>
-                    <span class="sp-badge-tinh-trang">{{ data.tinhTrang }}</span>
-                  </td>
-                  <td class="text-end">{{ data.slTiepNhan }}</td>
-                  <td class="text-end">{{ data.slDaPhanTich }}</td>
-                  <td class="text-end">{{ data.slConLai }}</td>
-                  <td>
-                    <div class="tien-do-cell">
-                      <div class="sp-progress">
-                        <div class="sp-progress-bar" [style.width.%]="data.tienDo" [style.background-color]="mauTienDo(data.tienDo)"></div>
-                      </div>
-                      <span>{{ data.tienDo.toFixed(0) }}%</span>
-                    </div>
-                  </td>
-                  <td>{{ formatTongLoi(data.loiKyThuat, data.loiLinhDong) }}</td>
                 </tr>
+                <tr *ngIf="!dangTaiSPTN && listOfChiTietSanPhamPhanTich.length === 0">
+                  <td colspan="9" class="o-dang-tai text-muted">Không có sản phẩm</td>
+                </tr>
+                <ng-container *ngIf="!dangTaiSPTN">
+                  <tr *ngFor="let data of sanPhamTrangHienTai; let i = index">
+                    <td class="text-center">
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-primary btn-icon"
+                        title="Phân tích chi tiết sản phẩm"
+                        (click)="openPopupChiTietLoi(data.id, (trangSPTN - 1) * soSPMoiTrang + i)"
+                      >
+                        <fa-icon icon="pencil"></fa-icon>
+                      </button>
+                    </td>
+                    <td class="text-muted">{{ (trangSPTN - 1) * soSPMoiTrang + i + 1 }}</td>
+                    <td>{{ data.tenSanPham }}</td>
+                    <td>
+                      <span class="sp-badge-tinh-trang">{{ data.tinhTrang }}</span>
+                    </td>
+                    <td class="text-end">{{ data.slTiepNhan }}</td>
+                    <td class="text-end">{{ data.slDaPhanTich }}</td>
+                    <td class="text-end">{{ data.slConLai }}</td>
+                    <td>
+                      <div class="tien-do-cell">
+                        <div class="sp-progress">
+                          <div
+                            class="sp-progress-bar"
+                            [style.width.%]="data.tienDo"
+                            [style.background-color]="mauTienDo(data.tienDo)"
+                          ></div>
+                        </div>
+                        <span>{{ data.tienDo.toFixed(0) }}%</span>
+                      </div>
+                    </td>
+                    <td>{{ formatTongLoi(data.loiKyThuat, data.loiLinhDong) }}</td>
+                  </tr>
+                </ng-container>
               </tbody>
             </table>
+          </div>
+          <div class="phan-trang-sptn" *ngIf="!dangTaiSPTN && listOfChiTietSanPhamPhanTich.length > 0">
+            <span class="text-muted">
+              {{ (trangSPTN - 1) * soSPMoiTrang + 1 }}–{{
+                trangSPTN * soSPMoiTrang < listOfChiTietSanPhamPhanTich.length
+                  ? trangSPTN * soSPMoiTrang
+                  : listOfChiTietSanPhamPhanTich.length
+              }}
+              / {{ listOfChiTietSanPhamPhanTich.length }} sản phẩm
+            </span>
+            <ngb-pagination
+              *ngIf="listOfChiTietSanPhamPhanTich.length > soSPMoiTrang"
+              size="sm"
+              class="mb-0"
+              [collectionSize]="listOfChiTietSanPhamPhanTich.length"
+              [(page)]="trangSPTN"
+              [pageSize]="soSPMoiTrang"
+              [maxSize]="5"
+              [rotate]="true"
+              [boundaryLinks]="true"
+            ></ngb-pagination>
           </div>
         </div>
       </form>

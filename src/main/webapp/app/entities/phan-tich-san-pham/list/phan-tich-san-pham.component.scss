@@ -651,6 +651,110 @@ $chieu-cao-10-loi: 5 * 44px + 4 * 6px + 52px;
   font-weight: 600;
 }
 
+// dialog Thông tin mã tiếp nhận: ghi đè .popup-background global (absolute, z-index 10) để phủ đúng
+// viewport, không bị footer / thanh phân trang của trang đè lên; bảng tự cuộn bên trong
+.popup-background.ptmtn-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  z-index: 1035; // dưới dialog Phân tích chi tiết (1040)
+}
+
+.popup-container.ptmtn-container {
+  position: relative;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  width: calc(100vw - 2rem);
+  max-width: 1800px;
+  height: calc(100vh - 2rem);
+  min-height: 0;
+  padding: 0.75rem 1rem;
+  // màn quá thấp: cả dialog cuộn, bảng vẫn giữ chiều cao tối thiểu
+  overflow-y: auto;
+
+  .popup-header {
+    flex-shrink: 0;
+    gap: 1rem;
+  }
+
+  .full-body,
+  form,
+  .info-card {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .sp-stats,
+  .info-card-header,
+  .phan-trang-sptn {
+    flex-shrink: 0;
+  }
+
+  .fixed-header-table {
+    flex: 1 1 auto;
+    min-height: 240px;
+    overflow: auto;
+
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+  }
+}
+
+.phan-trang-sptn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding-top: 0.5rem;
+  font-size: 13px;
+}
+
+// thẻ số liệu xuống 2 cột / 1 cột khi màn hẹp
+@media (max-width: 1199.98px) {
+  .sp-stats,
+  .sp-stats.sp-stats-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 575.98px) {
+  .sp-stats,
+  .sp-stats.sp-stats-4 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sp-stat-value {
+    font-size: 28px;
+  }
+
+  .info-card-header {
+    flex-wrap: wrap;
+
+    .search-group {
+      width: 100%;
+      max-width: 100%;
+    }
+  }
+
+  .popup-container.ptmtn-container {
+    width: 100vw;
+    height: 100vh;
+    border-radius: 0;
+  }
+}
+
 // thẻ bảng sản phẩm ở dialog Thông tin mã tiếp nhận
 .info-card-header {
   display: flex;
@@ -1361,5 +1465,16 @@ $chieu-cao-10-loi: 5 * 44px + 4 * 6px + 52px;
   to {
     opacity: 1;
     transform: translate(-50%, 0);
+  }
+}
+
+// ô loader / bảng trống của bảng Sản phẩm trong mã tiếp nhận
+.table.bang-nhe td.o-dang-tai {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: #006699;
+
+  .spinner-border {
+    margin-bottom: 0.5rem;
   }
 }

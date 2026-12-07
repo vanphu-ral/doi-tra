@@ -193,6 +193,12 @@ public class Controller {
         return this.fullServices.tongLoiTheoDonBaoHanh();
     }
 
+    //☺ danh sách sản phẩm cần phân tích của 1 đơn, đã kèm tiến độ + tổng lỗi (dialog Thông tin mã tiếp nhận)
+    @GetMapping("phan-tich-san-pham/don-bao-hanh/{id}/san-pham")
+    public List<Map<String, Object>> sanPhamPhanTichCuaDon(@PathVariable Long id) {
+        return this.fullServices.sanPhamPhanTichCuaDon(id);
+    }
+
     //☺ tiến độ + tổng lỗi từng dòng sản phẩm của 1 đơn (1 request cho cả đơn)
     @GetMapping("phan-tich-san-pham/don-bao-hanh/{id}/tien-do")
     public List<Map<String, Object>> tienDoTheoPhanLoaiCuaDon(@PathVariable Long id) {

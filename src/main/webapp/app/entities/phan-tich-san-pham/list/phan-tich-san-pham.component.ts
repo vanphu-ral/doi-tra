@@ -89,6 +89,20 @@ interface Scan100PassItem {
   createdAt?: string;
 }
 
+// 1 dòng của api/phan-tich-san-pham/don-bao-hanh/{id}/san-pham
+interface SanPhamPhanTichCuaDon {
+  id: number;
+  slTiepNhan: number;
+  tinhTrang: string;
+  tenSanPham: string;
+  tenKho: string;
+  sanPham: { id: number; name: string; sapCode: string; donVi: string };
+  phanLoaiChiTietTiepNhan: { id: number; soLuong: number; danhSachTinhTrang: { id: number; tenTinhTrangPhanLoai: string } };
+  slDaPhanTich: number;
+  loiKyThuat: number;
+  loiLinhDong: number;
+}
+
 @Component({
   selector: 'jhi-phan-tich-san-pham',
   templateUrl: './phan-tich-san-pham.component.html',
@@ -108,6 +122,8 @@ export class PhanTichSanPhamComponent implements OnInit {
   donBaoHanhs: any[] = [];
   isLoading = false;
   isLoadingBB = false;
+  // đang tải danh sách sản phẩm của dialog Thông tin mã tiếp nhận
+  dangTaiSPTN = false;
   listOfPhanTichSanPhamByPLCTTN: any[] = [];
   listOfKhaiBaoLoi: any[] = [];
   catchChangeOfListKhaiBaoLoi: any[] = [];
@@ -286,6 +302,9 @@ export class PhanTichSanPhamComponent implements OnInit {
   isPopupVisible = false;
   popupMessage = '';
   trangThaiIn = '';
+  // phân trang bảng Sản phẩm trong mã tiếp nhận
+  trangSPTN = 1;
+  readonly soSPMoiTrang = 50;
   // biên bản đã in của đơn đang chọn, dùng hiển thị trạng thái in theo loại / kho
   bienBanDaInCuaDon: any[] = [];
   // Biến giá trị của input range
@@ -1059,139 +1078,55 @@ export class PhanTichSanPhamComponent implements OnInit {
     }
 
     this.donBaoHanh.id = id;
+    this.dangTaiSPTN = true;
 
-    this.http.get<any>(`${this.chiTietSanPhamTiepNhanUrl}/${id}`).subscribe(res => {
-      this.chiTietSanPhamTiepNhans = res;
+    // 1 request: danh sách sản phẩm cần phân tích của đơn (đã bỏ "Không BH" và SL nhận = 0), kèm tiến độ + tổng lỗi
+    this.http.get<SanPhamPhanTichCuaDon[]>(`api/phan-tich-san-pham/don-bao-hanh/${id}/san-pham`).subscribe(
+      res => {
+        // đã chọn đơn khác trong lúc chờ API -> bỏ qua
+        if (this.donBaoHanh.id !== id) {
+          return;
+        }
+        this.listOfChiTietSanPhamPhanTich = res.map((item, i) => ({
+          ...item,
+          stt: i,
+          donVi: item.sanPham.donVi ?? '',
+          maTiepNhan: this.donBaoHanh.maTiepNhan,
+          slConLai: 0,
+          tienDo: 0,
+          check: false,
+        }));
+        // copy list gốc
+        this.listOfChiTietSanPhamPhanTichGoc = [...this.listOfChiTietSanPhamPhanTich];
+        for (const item of res) {
+          this.donBaoHanh.slCanPhanTich += item.slTiepNhan;
+        }
+        this.apDungTienDo(res.map(item => ({ ...item, phanLoaiId: item.id })));
 
-      this.http.get<any>(this.danhSachTinhTrangUrl).subscribe(resTT => {
-        this.danhSachTinhTrang = resTT;
-
-        this.http.get<any[]>(`${this.phanLoaiChiTietTiepNhanUrl}/by-don-bao-hanh/${id}`).subscribe(resPL => {
-          this.phanLoaiChiTietTiepNhans = resPL;
-
-          // map phân loại theo chi tiết
-          const plMap = new Map<number, any[]>();
-          this.phanLoaiChiTietTiepNhans.forEach(pl => {
-            const ctId = pl.chiTietSanPhamTiepNhan?.id;
-            if (typeof ctId === 'number') {
-              if (!plMap.has(ctId)) {
-                plMap.set(ctId, []);
-              }
-              plMap.get(ctId)!.push(pl);
-            }
-          });
-
-          // build list giữ nguyên order gốc theo chiTietSanPhamTiepNhans
-          let count = 0;
-          this.listOfChiTietSanPhamPhanTich = this.chiTietSanPhamTiepNhans.flatMap(ct => {
-            const pls = plMap.get(ct.id ?? -1) ?? [];
-            return pls
-              .filter(pl => pl.danhSachTinhTrang?.id !== 3) // bỏ không BH
-              .map(pl => {
-                let tenKho = 'Không xác định';
-                if (ct.sanPham?.id && this.danhSachSanPhams) {
-                  const sp = this.danhSachSanPhams.find((s: any) => s.id === ct.sanPham?.id);
-                  if (sp?.kho?.tenKho) {
-                    tenKho = sp.kho.tenKho;
-                  }
-                }
-
-                return {
-                  stt: count++,
-                  donVi: ct.sanPham?.donVi ?? '',
-                  phanLoaiChiTietTiepNhan: pl,
-                  id: pl.id,
-                  maTiepNhan: this.donBaoHanh.maTiepNhan,
-                  sanPham: ct.sanPham,
-                  tenSanPham: ct.sanPham?.name ?? '',
-                  tinhTrang: pl.danhSachTinhTrang?.tenTinhTrangPhanLoai ?? '',
-                  slTiepNhan: pl.soLuong ?? 0,
-                  slDaPhanTich: 0,
-                  slConLai: 0,
-                  tienDo: 0,
-                  check: false,
-                  tenKho,
-                  loiKyThuat: 0,
-                  loiLinhDong: 0,
-                };
-              });
-          });
-
-          // bỏ item slTiepNhan = 0
-          this.listOfChiTietSanPhamPhanTich = this.listOfChiTietSanPhamPhanTich.filter(item => item.slTiepNhan > 0);
-          // copy list gốc
-          this.listOfChiTietSanPhamPhanTichGoc = [...this.listOfChiTietSanPhamPhanTich];
-
-          // gom theo kho
-          const khoMap = new Map<string, any[]>();
-          this.listOfChiTietSanPhamPhanTich.forEach(item => {
-            this.donBaoHanh.slCanPhanTich += item.slTiepNhan;
-            const tenKho = item.tenKho ?? 'Không xác định';
-            if (!khoMap.has(tenKho)) {
-              khoMap.set(tenKho, []);
-            }
-            khoMap.get(tenKho)!.push(item);
-          });
-
-          this.resultOfSanPhamTheoKho = Array.from(khoMap.entries()).map(([key, value]) => ({ key, value }));
-          this.resultOfSanPhamTheoKhoTL = [...this.resultOfSanPhamTheoKho];
-
-          // bỏ kho trống hoặc không xác định
-          this.resultOfSanPhamTheoKho = this.resultOfSanPhamTheoKho.filter(
-            item => item.key && item.key.trim() !== '' && item.key !== 'Không xác định'
-          );
-          this.resultOfSanPhamTheoKhoTL = this.resultOfSanPhamTheoKhoTL.filter(
-            item => item.key && item.key.trim() !== '' && item.key !== 'Không xác định'
-          );
-
-          this.updateDanhSachBienBanTheoKho();
-
-          // tải tiến độ + tổng lỗi cả đơn bằng 1 request
-          this.taiTienDoDon().then(() => {
-            const newKhoMap = new Map<string, any[]>();
-            this.listOfChiTietSanPhamPhanTich.forEach(item => {
-              const tenKho = item.tenKho ?? 'Không xác định';
-              if (!newKhoMap.has(tenKho)) {
-                newKhoMap.set(tenKho, []);
-              }
-              newKhoMap.get(tenKho)!.push(item);
-            });
-
-            this.resultOfSanPhamTheoKho = Array.from(newKhoMap.entries()).map(([key, value]) => ({ key, value }));
-            this.resultOfSanPhamTheoKhoTL = [...this.resultOfSanPhamTheoKho];
-
-            this.resultOfSanPhamTheoKho = this.resultOfSanPhamTheoKho.filter(
-              item => item.key && item.key.trim() !== '' && item.key !== 'Không xác định'
-            );
-            this.resultOfSanPhamTheoKhoTL = this.resultOfSanPhamTheoKhoTL.filter(
-              item => item.key && item.key.trim() !== '' && item.key !== 'Không xác định'
-            );
-          });
+        // gom theo kho (dùng cho in biên bản kiểm nghiệm / thanh lý), bỏ kho trống hoặc không xác định
+        const khoMap = new Map<string, any[]>();
+        this.listOfChiTietSanPhamPhanTich.forEach(item => {
+          const tenKho = item.tenKho ?? 'Không xác định';
+          if (!khoMap.has(tenKho)) {
+            khoMap.set(tenKho, []);
+          }
+          khoMap.get(tenKho)!.push(item);
         });
-      });
-    });
+        this.resultOfSanPhamTheoKho = Array.from(khoMap.entries())
+          .map(([key, value]) => ({ key, value }))
+          .filter(item => item.key && item.key.trim() !== '' && item.key !== 'Không xác định');
+        this.resultOfSanPhamTheoKhoTL = [...this.resultOfSanPhamTheoKho];
+
+        this.dangTaiSPTN = false;
+      },
+      () => {
+        if (this.donBaoHanh.id === id) {
+          this.dangTaiSPTN = false;
+        }
+      }
+    );
   }
 
-  updateDanhSachBienBanTheoKho(): void {
-    //Lọc sản phẩm có sl Tiếp nhận rỗng và check = false
-    for (let i = 0; i < this.resultOfSanPhamTheoKho.length; i++) {
-      //lọc danh sách từng kho
-      this.resultOfSanPhamTheoKho[i].value = this.resultOfSanPhamTheoKho[i].value.filter(
-        item => item.slTiepNhan !== 0 && item.tinhTrang === 'Đổi mới'
-      );
-    }
-    for (let i = 0; i < this.resultOfSanPhamTheoKhoTL.length; i++) {
-      //lọc danh sách từng kho
-      this.resultOfSanPhamTheoKhoTL[i].value = this.resultOfSanPhamTheoKhoTL[i].value.filter(
-        item => item.slTiepNhan !== 0 && item.tinhTrang === 'Đổi mới'
-      );
-    }
-    setTimeout(() => {
-      this.resultOfSanPhamTheoKho = this.resultOfSanPhamTheoKho.filter((item: any) => item.value.length !== 0);
-      this.resultOfSanPhamTheoKhoTL = this.resultOfSanPhamTheoKhoTL.filter((item: any) => item.value.length !== 0);
-    }, 500);
-    console.log('Danh sách phân tách sản phẩm theo kho: ', this.resultOfSanPhamTheoKho);
-  }
   testCheck(test: any): void {
     // console.log(test);
   }
@@ -1274,6 +1209,13 @@ export class PhanTichSanPhamComponent implements OnInit {
     return value < 40 ? 'red' : value < 70 ? '#f0ad4e' : 'green';
   }
 
+  // các sản phẩm của trang đang xem (bảng Sản phẩm trong mã tiếp nhận)
+  get sanPhamTrangHienTai(): any[] {
+    const batDau = (this.trangSPTN - 1) * this.soSPMoiTrang;
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+    return this.listOfChiTietSanPhamPhanTich.slice(batDau, batDau + this.soSPMoiTrang);
+  }
+
   toggleFullScreenChiTietSP(): void {
     this.isFullScreenChiTietSP = !this.isFullScreenChiTietSP;
   }
@@ -1334,6 +1276,7 @@ export class PhanTichSanPhamComponent implements OnInit {
     this.navBarComponent.toggleSidebar2();
     document.body.classList.add('popup-open');
     this.popupPTMTN = true;
+    this.trangSPTN = 1;
     setTimeout(() => {
       // console.log('chi tiet san pham phan tich: ', this.listOfChiTietSanPhamPhanTich);
       //Loại bỏ sản phẩm có số lượng tiếp nhận = 0
@@ -2383,6 +2326,7 @@ export class PhanTichSanPhamComponent implements OnInit {
 
         return matchTen && matchTinhTrang;
       });
+      this.trangSPTN = 1;
 
       // console.log('🔍 Giá trị tìm:', this.tenSanPham, this.tinhTrang);
       // console.log('📦 Dữ liệu sau lọc:', this.listOfChiTietSanPhamPhanTich);
@@ -2587,35 +2531,43 @@ export class PhanTichSanPhamComponent implements OnInit {
         .get<{ phanLoaiId: number; slDaPhanTich: number; loiKyThuat: number; loiLinhDong: number }[]>(
           `api/phan-tich-san-pham/don-bao-hanh/${donBaoHanhId}/tien-do`
         )
-        .subscribe(res => {
-          // dữ liệu đã đổi sang đơn khác trong lúc chờ API -> bỏ qua
-          if (this.donBaoHanh.id !== donBaoHanhId) {
-            resolve();
-            return;
-          }
-          const tienDoMap = new Map(res.map(row => [row.phanLoaiId, row]));
-          for (const item of this.listOfChiTietSanPhamPhanTichGoc) {
-            const row = tienDoMap.get(item.id);
-            const slDaPhanTich = row?.slDaPhanTich ?? 0;
-            item.loiKyThuat = row?.loiKyThuat ?? 0;
-            item.loiLinhDong = row?.loiLinhDong ?? 0;
-            item.slDaPhanTich = slDaPhanTich;
-            item.slConLai = Math.max(item.slTiepNhan - slDaPhanTich, 0);
-            item.tienDo = item.slTiepNhan > 0 ? (slDaPhanTich / item.slTiepNhan) * 100 : 0;
-            if (item.tienDo === 100) {
-              item.check = true;
+        .subscribe(
+          res => {
+            // dữ liệu đã đổi sang đơn khác trong lúc chờ API -> bỏ qua
+            if (this.donBaoHanh.id !== donBaoHanhId) {
+              resolve();
+              return;
             }
-          }
-
-          const tongDaPhanTich = this.listOfChiTietSanPhamPhanTichGoc.reduce(
-            (sum: number, i: { slDaPhanTich: number }) => sum + (Number(i.slDaPhanTich) || 0),
-            0
-          );
-          this.donBaoHanh.slDaPhanTich = tongDaPhanTich;
-          this.donBaoHanh.tienDo = this.donBaoHanh.slCanPhanTich > 0 ? (tongDaPhanTich / this.donBaoHanh.slCanPhanTich) * 100 : 0;
-          resolve();
-        });
+            this.apDungTienDo(res);
+            resolve();
+          },
+          () => resolve()
+        );
     });
+  }
+
+  // gán tiến độ + tổng lỗi từng dòng sản phẩm và tính lại tiến độ chung của đơn
+  apDungTienDo(rows: { phanLoaiId: number; slDaPhanTich: number; loiKyThuat: number; loiLinhDong: number }[]): void {
+    const tienDoMap = new Map(rows.map(row => [row.phanLoaiId, row]));
+    for (const item of this.listOfChiTietSanPhamPhanTichGoc) {
+      const row = tienDoMap.get(item.id);
+      const slDaPhanTich = row?.slDaPhanTich ?? 0;
+      item.loiKyThuat = row?.loiKyThuat ?? 0;
+      item.loiLinhDong = row?.loiLinhDong ?? 0;
+      item.slDaPhanTich = slDaPhanTich;
+      item.slConLai = Math.max(item.slTiepNhan - slDaPhanTich, 0);
+      item.tienDo = item.slTiepNhan > 0 ? (slDaPhanTich / item.slTiepNhan) * 100 : 0;
+      if (item.tienDo === 100) {
+        item.check = true;
+      }
+    }
+
+    const tongDaPhanTich = this.listOfChiTietSanPhamPhanTichGoc.reduce(
+      (sum: number, i: { slDaPhanTich: number }) => sum + (Number(i.slDaPhanTich) || 0),
+      0
+    );
+    this.donBaoHanh.slDaPhanTich = tongDaPhanTich;
+    this.donBaoHanh.tienDo = this.donBaoHanh.slCanPhanTich > 0 ? (tongDaPhanTich / this.donBaoHanh.slCanPhanTich) * 100 : 0;
   }
 
   chinhSuaKhaiBaoLoi(index: any): void {
